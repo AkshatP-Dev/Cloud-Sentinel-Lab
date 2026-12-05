@@ -73,6 +73,7 @@ module "detection" {
   alert_email                    = var.alert_email
   lab_user_arn                   = module.iam_lab_weak.lab_user_arn
   log_retention_days             = var.log_retention_days
+  reserved_concurrency           = var.reserved_concurrency
 }
 
 # ---------------------------------------------------------------------------

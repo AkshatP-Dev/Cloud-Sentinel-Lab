@@ -66,3 +66,23 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "reserved_concurrency" {
+  description = <<-EOT
+    Reserved concurrent executions for EACH of the two Lambda functions (the
+    detector and the responder). Bounds blast radius and cost.
+
+    Lambda refuses any reservation that would leave the account with fewer
+    than 10 UNRESERVED concurrent executions. Newly created AWS accounts —
+    including every new-experience "project" — start with an account quota of
+    exactly 10, so ANY positive value fails there with
+    "InvalidParameterValueException: Specified ReservedConcurrentExecutions
+    ... decreases account's UnreservedConcurrentExecution below its minimum
+    value of [10]" (observed 2026-12-05, see RESULTS.md). On such an account
+    set this to -1 (no reservation) in terraform.tfvars, or raise the quota
+    first with Service Quotas. Check yours with:
+      aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions
+  EOT
+  type        = number
+  default     = 5
+}

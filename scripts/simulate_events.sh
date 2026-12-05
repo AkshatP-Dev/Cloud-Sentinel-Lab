@@ -106,13 +106,22 @@ sim_d04() {
 sim_d05() {
   echo "== D-05: bucket exposure (throwaway bucket, re-asserting a private ACL) =="
   local sim_bucket="cloudsentinel-lab-sim-$(date +%s)"
-  local create_args=(--bucket "$sim_bucket" --region "$REGION")
+  # --object-ownership BucketOwnerPreferred: since April 2023 every NEW bucket
+  # defaults to BucketOwnerEnforced, which disables ACLs, and PutBucketAcl on
+  # such a bucket fails with AccessControlListNotSupported. A failed call is
+  # ignored by every rule (errorCode is set), so without this flag the D-05
+  # simulation produces no alert. This keeps ACLs enabled on the throwaway
+  # bucket only; Block Public Access stays on by default, so it can't go public.
+  local create_args=(--bucket "$sim_bucket" --region "$REGION" --object-ownership BucketOwnerPreferred)
   if [[ "$REGION" != "us-east-1" ]]; then
     create_args+=(--create-bucket-configuration "LocationConstraint=${REGION}")
   fi
 
   aws s3api create-bucket "${create_args[@]}"
   echo "Created throwaway bucket ${sim_bucket}."
+  # Always remove the throwaway bucket, even if a step below fails (set -e would
+  # otherwise exit the script and leave it behind).
+  trap 'echo "Cleaning up throwaway bucket after a failure..."; aws s3api delete-bucket --bucket "$sim_bucket" --region "$REGION" || true' EXIT
 
   aws s3api put-bucket-acl --bucket "$sim_bucket" --region "$REGION" --acl private
   echo "Called PutBucketAcl with --acl private — the value a new bucket already has."
@@ -120,6 +129,7 @@ sim_d05() {
 
   echo "Cleaning up immediately..."
   aws s3api delete-bucket --bucket "$sim_bucket" --region "$REGION"
+  trap - EXIT
   echo "Deleted ${sim_bucket}."
   check_logs_hint
 }

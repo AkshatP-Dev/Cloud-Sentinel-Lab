@@ -68,15 +68,26 @@ class TestCreationTimeScoping:
     this class proves the replacement actually works both directions:
     allowed inside the lab prefix with the right tag, denied outside it."""
 
-    def test_create_user_in_lab_prefix_with_tag_is_allowed(self, iam_client, lab_user_arn, account_id):
+    def test_create_user_in_lab_prefix_with_tag_is_allowed(self, iam_client, lab_user_arn, account_id, tf_outputs):
         target = f"arn:aws:iam::{account_id}:user/cloudsentinel-lab-sim-test"
+        # The request must also name the boundary: since the IAM_DESIGN.md §3.5 fix,
+        # iam:CreateUser is only allowed with iam:PermissionsBoundary == the lab
+        # boundary ARN. Without it this correctly evaluates to implicitDeny (see
+        # TestCreateUserRequiresPermissionsBoundary below, which asserts exactly that).
         decision = _decision(
             iam_client, lab_user_arn, "iam:CreateUser", target,
-            context_entries=[{
-                "ContextKeyName": "aws:RequestTag/project",
-                "ContextKeyValues": ["cloudsentinel"],
-                "ContextKeyType": "string",
-            }],
+            context_entries=[
+                {
+                    "ContextKeyName": "aws:RequestTag/project",
+                    "ContextKeyValues": ["cloudsentinel"],
+                    "ContextKeyType": "string",
+                },
+                {
+                    "ContextKeyName": "iam:PermissionsBoundary",
+                    "ContextKeyValues": [tf_outputs["lab_weak_boundary_arn"]],
+                    "ContextKeyType": "string",
+                },
+            ],
         )
         assert decision == "allowed", (
             "Expected the lab identity to be able to create an IAM user inside its own "

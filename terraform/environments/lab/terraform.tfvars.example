@@ -3,6 +3,10 @@
 
 # aws_region: pick one region and stick with it. The lab permission
 # boundary denies activity outside this region.
+# NOTE: AWS delivers IAM events (and console sign-ins) to EventBridge only in
+# us-east-1. In any other region the D-03/D-04 detections and the automated
+# response never fire (D-02/D-05 still do) -- observed 2026-12-05 in
+# ap-southeast-2, see RESULTS.md finding 6.
 aws_region = "us-east-1"
 
 # operator_principal_arn: YOUR OWN IAM identity's ARN. Find it with:
@@ -24,3 +28,10 @@ trail_bucket_name = "cloudsentinel-trail-123456789012"
 # monthly_budget_usd: account-wide AWS Budget tripwire. Notifies at 80%
 # and 100% of this amount.
 monthly_budget_usd = 5
+
+# reserved_concurrency: concurrent-execution reservation per Lambda function.
+# Leave at 5 on an established account. On a brand-new AWS account the Lambda
+# quota is only 10 and Lambda refuses any reservation (it must keep 10
+# unreserved), so `terraform apply` fails -- set -1 there. Check yours with:
+#   aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions
+# reserved_concurrency = -1
