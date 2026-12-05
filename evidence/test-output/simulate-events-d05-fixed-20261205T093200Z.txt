@@ -1,0 +1,20 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: ./scripts/simulate_events.sh d05  (09:26:27Z - 09:26:36Z), after the script fix.
+
+Using:
+  trail bucket:     cloudsentinel-trail-<ACCOUNT_ID>
+  lab user:         cloudsentinel-lab-user
+  region:           ap-southeast-2
+  detector function: cloudsentinel-detector
+
+== D-05: bucket exposure (throwaway bucket, re-asserting a private ACL) ==
+{
+    "Location": "http://cloudsentinel-lab-sim-1796462790.s3.amazonaws.com/",
+    "BucketArn": "arn:aws:s3:::cloudsentinel-lab-sim-1796462790"
+}
+Created throwaway bucket cloudsentinel-lab-sim-1796462790.
+Called PutBucketAcl with --acl private — the value a new bucket already has.
+This is a genuine CloudTrail event; the bucket was never actually made public.
+Cleaning up immediately...
+Deleted cloudsentinel-lab-sim-1796462790.

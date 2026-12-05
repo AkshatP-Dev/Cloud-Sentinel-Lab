@@ -1,0 +1,15 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+
+# Post-teardown manual verification 2026-12-05T09:31:21Z
+IAM users matching cloudsentinel:
+IAM roles matching cloudsentinel:
+IAM policies (local) cloudsentinel:
+S3 buckets:
+Lambda functions:
+EventBridge rules:
+SNS topics:
+CloudTrail trails:
+Log groups /aws/lambda/cloudsentinel*: /aws/lambda/cloudsentinel-detector
+Budgets:                            None
+- orphan log group /aws/lambda/cloudsentinel-detector (re-created 09:30:56Z by an in-flight detector invocation during the first destroy attempt) deleted manually 09:32Z

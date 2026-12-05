@@ -1,0 +1,68 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: pytest tests/live -v -rs  (09:27:11Z - 09:29:26Z), after fixing the test bug. 28 passed, 1 failed (region limitation).
+
+start 2026-12-05T09:27:11Z
+============================= test session starts ==============================
+collecting ... collected 29 items
+
+tests/live/test_live_detection_flow.py::test_access_key_creation_is_detected_and_contained FAILED [  3%]
+tests/live/test_live_logging_config.py::test_trail_is_multi_region_and_validated PASSED [  6%]
+tests/live/test_live_logging_config.py::test_trail_is_actively_logging PASSED [ 10%]
+tests/live/test_live_logging_config.py::test_trail_bucket_blocks_all_public_access PASSED [ 13%]
+tests/live/test_live_logging_config.py::test_trail_bucket_versioning_enabled PASSED [ 17%]
+tests/live/test_live_logging_config.py::test_trail_bucket_encrypted PASSED [ 20%]
+tests/live/test_live_logging_config.py::test_trail_bucket_policy_grants_only_cloudtrail_service_principal PASSED [ 24%]
+tests/live/test_permission_boundary_simulation.py::TestCreationTimeScoping::test_create_user_in_lab_prefix_with_tag_is_allowed PASSED [ 27%]
+tests/live/test_permission_boundary_simulation.py::TestCreationTimeScoping::test_create_user_outside_lab_prefix_is_not_allowed PASSED [ 31%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_matching_boundary_is_allowed PASSED [ 34%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_no_boundary_specified_is_not_allowed PASSED [ 37%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_wrong_boundary_is_not_allowed PASSED [ 41%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[iam:PassRole] PASSED [ 44%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRole] PASSED [ 48%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRoleWithSAML] PASSED [ 51%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRoleWithWebIdentity] PASSED [ 55%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:PutUserPermissionsBoundary] PASSED [ 58%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:DeleteUserPermissionsBoundary] PASSED [ 62%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:PutRolePermissionsBoundary] PASSED [ 65%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:DeleteRolePermissionsBoundary] PASSED [ 68%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:StopLogging] PASSED [ 72%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:DeleteTrail] PASSED [ 75%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:UpdateTrail] PASSED [ 79%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_trail_bucket_policy_change_is_explicit_deny PASSED [ 82%]
+tests/live/test_permission_boundary_simulation.py::TestRegionLock::test_action_outside_approved_region_is_explicit_deny PASSED [ 86%]
+tests/live/test_permission_boundary_simulation.py::TestRegionLock::test_ec2_in_approved_region_is_still_not_allowed PASSED [ 89%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[cloudtrail:LookupEvents] PASSED [ 93%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[sts:GetCallerIdentity] PASSED [ 96%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[iam:ListUsers] PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ test_access_key_creation_is_detected_and_contained ______________
+
+tf_outputs = {'aws_region': 'ap-southeast-2', 'budget_name': 'cloudsentinel-monthly-tripwire', 'detector_function_name': 'cloudsentinel-detector', 'investigator_role_arn': 'arn:aws:iam::<ACCOUNT_ID>:role/cloudsentinel-investigator', ...}
+iam_client = <botocore.client.IAM object at 0x7efc4310b4d0>
+logs_client = <botocore.client.CloudWatchLogs object at 0x7efc430817f0>
+
+    def test_access_key_creation_is_detected_and_contained(tf_outputs, iam_client, logs_client):
+        lab_user = tf_outputs["lab_user_name"]
+        start_time_ms = int(time.time() * 1000)
+
+        created = iam_client.create_access_key(UserName=lab_user)["AccessKey"]
+        key_id = created["AccessKeyId"]
+
+        try:
+            detector_group = f"/aws/lambda/{tf_outputs['detector_function_name']}"
+            found_detection = _wait_for_log_line(logs_client, detector_group, "FINDING D-04", start_time_ms)
+>           assert found_detection, (
+                f"Did not see a 'FINDING D-04' log line in {detector_group} within "
+                f"{MAX_WAIT_SECONDS}s of creating an access key on {lab_user}. Check the "
+                f"EventBridge rule 'cloudsentinel-scoped-events' and the detector's own logs "
+                f"manually before assuming this is a real failure — CloudTrail-to-EventBridge "
+                f"delivery is normally fast but AWS does not publish a hard SLA for it."
+            )
+E           AssertionError: Did not see a 'FINDING D-04' log line in /aws/lambda/cloudsentinel-detector within 120s of creating an access key on cloudsentinel-lab-user. Check the EventBridge rule 'cloudsentinel-scoped-events' and the detector's own logs manually before assuming this is a real failure — CloudTrail-to-EventBridge delivery is normally fast but AWS does not publish a hard SLA for it.
+E           assert False
+
+tests/live/test_live_detection_flow.py:69: AssertionError
+=================== 1 failed, 28 passed in 134.36s (0:02:14) ===================
+end 2026-12-05T09:29:26Z

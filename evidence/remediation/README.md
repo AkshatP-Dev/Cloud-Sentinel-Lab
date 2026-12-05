@@ -1,19 +1,11 @@
 # evidence/remediation/
 
-**Status: empty — REQUIRES VERIFICATION.** Capture here the direct evidence that the responder Lambda's
-automated containment action actually happened against real IAM state.
+**Status: captured 2026-12-05, with a caveat.** `d04-direct-invoke-20261205T093200Z.txt` records a real access key being created on
+`cloudsentinel-lab-user`, the deployed detector being invoked with a **synthetic** `CreateAccessKey` event for that key,
+the responder deactivating it (`Status: Active → Inactive`, +5.72 s), and the key being deleted afterwards.
 
-```bash
-# Immediately after triggering D-04 (scripts/simulate_events.sh d04), capture the "before":
-aws iam list-access-keys --user-name cloudsentinel-lab-user \
-  > evidence/remediation/before-$(date -u +%Y%m%dT%H%M%SZ).json
+**Caveat:** the real `CreateAccessKey` event never reached EventBridge in `ap-southeast-2` (`RESULTS.md` finding 6), so this
+is *not* an end-to-end EventBridge-triggered containment. It does prove the deployed Lambdas, their environment wiring
+(`LAB_USER_ARN`, `RESPONDER_FUNCTION_NAME`), the responder's scoped IAM role and the SNS notice all work against real IAM.
 
-# Wait for the responder to run (see its CloudWatch Logs, or just wait ~30s), then the "after":
-aws iam list-access-keys --user-name cloudsentinel-lab-user \
-  > evidence/remediation/after-$(date -u +%Y%m%dT%H%M%SZ).json
-```
-
-The meaningful evidence is the `Status` field flipping from `Active` to `Inactive` on the key you just
-created, with no other change to the lab user's state — proof the responder acted precisely, not
-broadly. This is the same assertion `tests/live/test_live_detection_flow.py` makes automatically; these
-captures are the human-readable record of one specific run of it.
+A plain `aws iam list-access-keys` before/after pair was not saved; the status flip is shown by the script's own polling.

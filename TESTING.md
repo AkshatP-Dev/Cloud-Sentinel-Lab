@@ -59,14 +59,14 @@ python3 scripts/dev/local_simulation.py
 
 ## Results — confirmed in this build environment
 
-This build environment has no `terraform` binary and no AWS credentials — it was used to write and unit
+The build environment this section describes had no `terraform` binary and no AWS credentials — it was used to write and unit
 -test the code, not to deploy it. What follows was actually run here, today, and is not projected:
 
 | Check | Command | Result |
 |---|---|---|
 | Unit tests | `pytest tests/unit -q` | **36 passed**, 0 skipped, 0 failed |
 | Offline tests | `pytest tests/offline -q` | **13 passed**, 0 skipped, 0 failed |
-| Live tests | `pytest tests/live -q` | 0 passed, **29 skipped** (no deployed environment available here — expected, not a failure) |
+| Live tests | `pytest tests/live -q` | 0 passed, **29 skipped** (no deployed environment available here — expected, not a failure). Run against a real deployment on 2026-12-05: see below |
 | Full suite | `pytest -q` | **49 passed, 29 skipped, 0 failed** (78 collected) |
 | Checkov | `checkov -d terraform/ --compact --quiet` | **59 passed, 0 failed, 23 skipped** (all 23 documented inline — see `SECURITY.md`) |
 | Custom structural validator | `python3 scripts/dev/validate_tf_structure.py` | **PASS** — 16 `.tf` files, 8 policy JSON/`.tpl` files, no `templatefile()`/`file()` wiring errors, valid JSON/IAM-statement grammar, balanced braces, valid module sources, no undeclared `var.X` references |
@@ -96,6 +96,23 @@ non-executable scripts, an unpinned Checkov, and the D-02/D-05 overlap): `RESULT
 Checkov count depends on the Checkov version: 3.3.15 and 3.4.14 both give 59 passed; an older 3.2.459 gives 56.
 `requirements-dev.txt` now pins `checkov==3.3.15` for that reason.
 
+### Live run — 2026-12-05, AWS project in `ap-southeast-2`
+
+`pytest tests/live -v` against a real deployment (30 resources, applied with Terraform 1.17.3, destroyed afterwards):
+
+| File | Result |
+|---|---|
+| `test_live_logging_config.py` | **6 / 6 pass** |
+| `test_permission_boundary_simulation.py` | **22 / 22 pass** (21 / 22 on the first run — a stale test, fixed; see `RESULTS.md` finding 9) |
+| `test_live_detection_flow.py` | **fails**: no `FINDING D-04` within 120 s. The IAM `CreateAccessKey` event is not delivered to this Region's EventBridge (finding 6) |
+| Total | **28 passed, 1 failed** in 134 s |
+
+Also run for real: `./scripts/simulate_events.sh` (D-05 needed a fix — finding 8), a post-apply `terraform plan`
+(*No changes*), and `./scripts/teardown.sh` (needed a manual bucket empty — finding 10). Evidence: `evidence/test-output/`,
+`evidence/terraform-validate/`. **Before deploying** on a brand-new AWS account set `reserved_concurrency = -1` in
+`terraform.tfvars` (finding 5); and note that `test_live_detection_flow.py` needs the stack to be in `us-east-1`
+to pass.
+
 ## A bug this caught
 
 `test_lambda_env_wiring.py` is not a hypothetical safeguard — it caught a real bug during this build.
@@ -112,20 +129,17 @@ and fixed before any deployment; `test_lambda_env_wiring.py` now guards against 
 regression recurring. See `terraform/modules/detection/main.tf`'s comment on the detector's `LAB_USER_ARN`
 environment entry for the fix itself.
 
-## Explicitly NOT run — requires verification after a real deployment
+## Explicitly NOT run — requires verification
 
-Being direct about this rather than implying otherwise. As of 2026-12-05 `terraform fmt -check`,
-`terraform init` and `terraform validate` **have** been run (see the re-verification table above and
-`evidence/terraform-validate/`). Still not run, because there is no AWS account behind this repository's
-test runs, and nothing here should be read as claiming otherwise:
+As of 2026-12-05 `terraform fmt -check`, `init`, `validate`, `plan`, `apply`, `destroy` and `tests/live/` **have**
+been run (above, `evidence/`, and `RESULTS.md`) — in one Region, `ap-southeast-2`. Still not run:
 
-- `terraform plan` and `terraform apply`. (`scripts/dev/validate_tf_structure.py` covers a different surface
-  from `terraform validate`: file wiring and JSON/grammar correctness, parsed straight from source. It never
-  modeled the provider schema; `terraform validate` does, and now passes.)
-- Every test in `tests/live/` — all 29 are collected and correctly skip (not fail) with no deployment
-  present, but none have actually executed their assertions against real AWS.
-- Anything about real-world Lambda cold-start behavior, actual CloudTrail-to-EventBridge delivery
-  latency, or real SNS email delivery.
+- Any deployment in `us-east-1`. That is where AWS delivers IAM events to EventBridge, so it is the only Region in
+  which D-03, D-04 and the automated response could trigger from a real event, and where
+  `test_live_detection_flow.py` can be expected to pass. Nothing here shows that it does.
+- D-01 against real root credentials, and the MFA-gated investigator role / `INCIDENT_RESPONSE.md` triage flow.
+- AWS Budget e-mail delivery, and a real bill (billing data was not yet available; see `RESULTS.md` Cost).
+- Statistically meaningful latency: two S3 events measured ≈ 7–8 s from CloudTrail `eventTime` to the detector.
 
 The exact command sequence to run all of the above for real, with expected results to compare against,
 lives in this repo: `README.md`'s Quickstart plus this file's own Commands section above cover the

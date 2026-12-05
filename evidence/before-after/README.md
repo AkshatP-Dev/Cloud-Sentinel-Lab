@@ -1,18 +1,9 @@
 # evidence/before-after/
 
-**Status: empty — REQUIRES VERIFICATION.** Broader before/after comparisons than
-`remediation/` (which is specifically about the D-04 access-key containment) — use this folder for the
-other four detections' simulations, where "before" and "after" are about showing a value was
-re-asserted or a throwaway resource cleaned up, not that anything was actually remediated.
+**Status: partially captured 2026-12-05.** `post-teardown-check-20261205T093200Z.txt` — after `scripts/teardown.sh`, nothing tagged
+`project=cloudsentinel`, and no `cloudsentinel` IAM users/roles/policies, S3 buckets, Lambda functions, EventBridge rules, SNS
+topics, trails or budgets; one orphaned detector log group was found and deleted by hand (`RESULTS.md` finding 11).
 
-Examples:
-- D-02: `aws s3api get-bucket-versioning` before/after `scripts/simulate_events.sh d02` (expected:
-  identical — the simulation re-asserts an already-correct value, see that script's comments).
-- D-03: confirmation that `cloudsentinel-lab-sim-user` existed briefly and was fully cleaned up
-  (`aws iam get-user` returning `NoSuchEntity` afterward).
-- D-05: confirmation the throwaway simulation bucket no longer exists after cleanup.
-
-The point of this folder is honesty about what the simulations do and don't change — see
-`scripts/simulate_events.sh`'s header comment: every simulation either re-asserts an already-safe value
-or cleans up immediately after itself, and this is where that claim gets backed by an actual captured
-before/after pair instead of just asserted in a comment.
+Not saved as files: the D-02 before/after `get-bucket-versioning` pair, and a `NoSuchEntity` check for
+`cloudsentinel-lab-sim-user`. (`simulate_events.sh d03` ran to completion and deleted the user; the first D-05 run
+leaked its bucket, which was deleted by hand — see the first-run capture in `evidence/test-output/`.)

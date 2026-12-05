@@ -1,0 +1,27 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Which region's CloudTrail recorded each simulated event (LookupEvents, events since 09:14Z).
+
+# CloudTrail LookupEvents, 2026-12-05T09:14Z onward: where each simulated event was recorded
+# (EventTime, EventName) per region. Account/session identifiers redacted.
+CreateAccessKey  region=ap-southeast-2  events=0
+CreateAccessKey  region=us-east-1  events=4
+UpdateAccessKey  region=ap-southeast-2  events=0
+UpdateAccessKey  region=us-east-1  events=1
+CreateUser  region=ap-southeast-2  events=0
+CreateUser  region=us-east-1  events=2
+AttachUserPolicy  region=ap-southeast-2  events=0
+AttachUserPolicy  region=us-east-1  events=2
+DeleteUser  region=ap-southeast-2  events=0
+DeleteUser  region=us-east-1  events=1
+PutBucketVersioning  region=ap-southeast-2  events=3
+PutBucketVersioning  region=us-east-1  events=0
+PutBucketPublicAccessBlock  region=ap-southeast-2  events=2
+PutBucketPublicAccessBlock  region=us-east-1  events=0
+PutBucketAcl  region=ap-southeast-2  events=2
+PutBucketAcl  region=us-east-1  events=0
+DeleteBucket  region=ap-southeast-2  events=2
+DeleteBucket  region=us-east-1  events=0
+
+# AssumeRole (the Lambda service assuming the exec roles) in ap-southeast-2:
+10

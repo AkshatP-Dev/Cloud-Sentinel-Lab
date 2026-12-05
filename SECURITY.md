@@ -103,17 +103,24 @@ Deliberately out of scope for this build, listed here rather than left implicit:
   `IAM_DESIGN.md` §5 for the specific ambiguity and the defensive dual-spelling mitigation.
 - **The boundary constrains only the services it explicitly names.** It is not an account-wide guardrail
   — see `IAM_DESIGN.md` §6 for the explicit non-goals.
-- **`terraform plan`/`apply` and every `tests/live/` test have not been run** — there is no AWS account
-  behind this repository's test runs. (`terraform fmt`, `init` and `validate` were run on 2026-12-05 and
-  pass; see `RESULTS.md`.) These are marked **REQUIRES VERIFICATION** throughout this repository (see
-  `TESTING.md` and `RESULTS.md`) and must be run against a real deployment before any claim about live
-  behavior is treated as confirmed.
+- **IAM-based detections only work in `us-east-1`.** AWS delivers events from global services (IAM, and the
+  console sign-in) to EventBridge in `us-east-1` only, and this stack's rules are regional. Deployed in
+  `ap-southeast-2` (2026-12-05), `CreateAccessKey`, `CreateUser` and `AttachUserPolicy` were recorded in
+  CloudTrail but never reached the detector: **D-03, D-04 and the D-04 automated response are inert there,
+  with no error** — only D-02/D-05 (S3, CloudTrail) fire. A `us-east-1` deployment has not been tested.
+  `RESULTS.md` finding 6.
+- **D-03 fires on Lambda's own `AssumeRole`.** The function execution roles are assumed by
+  `lambda.amazonaws.com` on every new execution environment; the rule has no exclusion for service principals,
+  so 7 of 16 alert e-mails in the 2026-12-05 run were this. `RESULTS.md` finding 7.
+- **Live behaviour was observed once, in one Region, on one account.** `terraform apply`, the 29 live tests,
+  the simulations and `terraform destroy` ran on 2026-12-05 (see `RESULTS.md`). D-01 with real root
+  credentials, the investigator role's MFA flow, and Budget e-mail delivery were not exercised.
 - **D-02 and D-05 overlap, and D-02 is not scoped to the trail bucket.** Every event name D-05 matches is
   also in D-02's set, and `rules/logging_tamper.py` does not check which bucket was touched. So any ACL,
   policy or public-access-block change on *any* bucket raises a CRITICAL D-02 ("possible audit-logging
   tamper") alongside the HIGH D-05 — `scripts/simulate_events.sh d05` should therefore produce three emails
   (D-02 + D-05 for `PutBucketAcl`, D-02 again for the cleanup `DeleteBucket`). Found by
-  running the rules against synthetic events (`RESULTS.md`, finding 4). A v2 would scope D-02's S3 events to
+  running the rules against synthetic events and then **confirmed live** on 2026-12-05 (`RESULTS.md`, finding 4). A v2 would scope D-02's S3 events to
   the trail bucket (e.g. a `TRAIL_BUCKET_NAME` env var on the detector).
 
 ## Reporting

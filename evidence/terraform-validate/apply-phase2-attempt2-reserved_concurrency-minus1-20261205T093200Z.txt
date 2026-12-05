@@ -1,0 +1,217 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: terraform apply  with reserved_concurrency = -1  (09:17:17Z - 09:17:44Z). Succeeded.
+
+module.detection.data.archive_file.responder: Reading...
+module.detection.data.archive_file.detector: Reading...
+module.detection.data.archive_file.responder: Read complete after 0s [id=517a7c5c535627a5d121d2431d384b19f0cd7c94]
+module.detection.data.archive_file.detector: Read complete after 0s [id=7d78490bcab8fd24d159d44c7105a4b718f88fca]
+data.aws_caller_identity.current: Reading...
+data.aws_caller_identity.current: Read complete after 0s [id=<ACCOUNT_ID>]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # module.detection.aws_lambda_function.detector has changed
+  ~ resource "aws_lambda_function" "detector" {
+      + arn                            = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-detector"
+        id                             = "cloudsentinel-detector"
+        tags                           = {
+            "project" = "cloudsentinel"
+        }
+        # (13 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.detection.aws_lambda_function.responder has changed
+  ~ resource "aws_lambda_function" "responder" {
+      + arn                            = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder"
+        id                             = "cloudsentinel-responder"
+        tags                           = {
+            "project" = "cloudsentinel"
+        }
+        # (13 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.detection.aws_cloudwatch_event_target.root_usage_to_detector will be created
+  + resource "aws_cloudwatch_event_target" "root_usage_to_detector" {
+      + arn            = (known after apply)
+      + event_bus_name = "default"
+      + force_destroy  = false
+      + id             = (known after apply)
+      + rule           = "cloudsentinel-root-usage"
+      + target_id      = "cloudsentinel-detector"
+    }
+
+  # module.detection.aws_cloudwatch_event_target.scoped_events_to_detector will be created
+  + resource "aws_cloudwatch_event_target" "scoped_events_to_detector" {
+      + arn            = (known after apply)
+      + event_bus_name = "default"
+      + force_destroy  = false
+      + id             = (known after apply)
+      + rule           = "cloudsentinel-scoped-events"
+      + target_id      = "cloudsentinel-detector"
+    }
+
+  # module.detection.aws_lambda_function.detector is tainted, so must be replaced
+-/+ resource "aws_lambda_function" "detector" {
+      ~ architectures                  = [
+          - "x86_64",
+        ] -> (known after apply)
+      ~ arn                            = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-detector" -> (known after apply)
+      ~ code_sha256                    = "0QnsJYJGjnad1k9rDbUD7rIcnrKVeFbxRLK+m53LGac=" -> (known after apply)
+      ~ id                             = "cloudsentinel-detector" -> (known after apply)
+      ~ invoke_arn                     = "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-detector/invocations" -> (known after apply)
+      ~ last_modified                  = "2026-12-05T09:16:01.678+0000" -> (known after apply)
+      - layers                         = [] -> null
+      ~ qualified_arn                  = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-detector:$LATEST" -> (known after apply)
+      ~ qualified_invoke_arn           = "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-detector:$LATEST/invocations" -> (known after apply)
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      ~ source_code_size               = 11006 -> (known after apply)
+        tags                           = {
+            "project" = "cloudsentinel"
+        }
+      ~ version                        = "$LATEST" -> (known after apply)
+        # (17 unchanged attributes hidden)
+
+      ~ ephemeral_storage (known after apply)
+      - ephemeral_storage {
+          - size = 512 -> null
+        }
+
+      ~ logging_config (known after apply)
+      - logging_config {
+          - log_format            = "Text" -> null
+          - log_group             = "/aws/lambda/cloudsentinel-detector" -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      ~ tracing_config (known after apply)
+      - tracing_config {
+          - mode = "PassThrough" -> null
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.detection.aws_lambda_function.responder is tainted, so must be replaced
+-/+ resource "aws_lambda_function" "responder" {
+      ~ architectures                  = [
+          - "x86_64",
+        ] -> (known after apply)
+      ~ arn                            = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder" -> (known after apply)
+      ~ code_sha256                    = "BSbvJL8sY19tUZGfBhti/GrgG6vvwYR1ufLYqmMk/Pc=" -> (known after apply)
+      ~ id                             = "cloudsentinel-responder" -> (known after apply)
+      ~ invoke_arn                     = "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder/invocations" -> (known after apply)
+      ~ last_modified                  = "2026-12-05T09:15:55.060+0000" -> (known after apply)
+      - layers                         = [] -> null
+      ~ qualified_arn                  = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder:$LATEST" -> (known after apply)
+      ~ qualified_invoke_arn           = "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder:$LATEST/invocations" -> (known after apply)
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      ~ source_code_size               = 2837 -> (known after apply)
+        tags                           = {
+            "project" = "cloudsentinel"
+        }
+      ~ version                        = "$LATEST" -> (known after apply)
+        # (17 unchanged attributes hidden)
+
+      ~ ephemeral_storage (known after apply)
+      - ephemeral_storage {
+          - size = 512 -> null
+        }
+
+      ~ logging_config (known after apply)
+      - logging_config {
+          - log_format            = "Text" -> null
+          - log_group             = "/aws/lambda/cloudsentinel-responder" -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      ~ tracing_config (known after apply)
+      - tracing_config {
+          - mode = "PassThrough" -> null
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.detection.aws_lambda_permission.allow_eventbridge_root_usage will be created
+  + resource "aws_lambda_permission" "allow_eventbridge_root_usage" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "cloudsentinel-detector"
+      + id                  = (known after apply)
+      + principal           = "events.amazonaws.com"
+      + source_arn          = "arn:aws:events:ap-southeast-2:<ACCOUNT_ID>:rule/cloudsentinel-root-usage"
+      + statement_id        = "AllowEventBridgeRootUsage"
+      + statement_id_prefix = (known after apply)
+    }
+
+  # module.detection.aws_lambda_permission.allow_eventbridge_scoped_events will be created
+  + resource "aws_lambda_permission" "allow_eventbridge_scoped_events" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "cloudsentinel-detector"
+      + id                  = (known after apply)
+      + principal           = "events.amazonaws.com"
+      + source_arn          = "arn:aws:events:ap-southeast-2:<ACCOUNT_ID>:rule/cloudsentinel-scoped-events"
+      + statement_id        = "AllowEventBridgeScopedEvents"
+      + statement_id_prefix = (known after apply)
+    }
+
+Plan: 6 to add, 0 to change, 2 to destroy.
+module.detection.aws_lambda_function.detector: Destroying... [id=cloudsentinel-detector]
+module.detection.aws_lambda_function.responder: Destroying... [id=cloudsentinel-responder]
+module.detection.aws_lambda_function.responder: Destruction complete after 1s
+module.detection.aws_lambda_function.responder: Creating...
+module.detection.aws_lambda_function.detector: Destruction complete after 1s
+module.detection.aws_lambda_function.detector: Creating...
+module.detection.aws_lambda_function.responder: Creation complete after 7s [id=cloudsentinel-responder]
+module.detection.aws_lambda_function.detector: Creation complete after 14s [id=cloudsentinel-detector]
+module.detection.aws_lambda_permission.allow_eventbridge_scoped_events: Creating...
+module.detection.aws_lambda_permission.allow_eventbridge_root_usage: Creating...
+module.detection.aws_cloudwatch_event_target.root_usage_to_detector: Creating...
+module.detection.aws_cloudwatch_event_target.scoped_events_to_detector: Creating...
+module.detection.aws_lambda_permission.allow_eventbridge_scoped_events: Creation complete after 1s [id=AllowEventBridgeScopedEvents]
+module.detection.aws_lambda_permission.allow_eventbridge_root_usage: Creation complete after 1s [id=AllowEventBridgeRootUsage]
+module.detection.aws_cloudwatch_event_target.scoped_events_to_detector: Creation complete after 1s [id=cloudsentinel-scoped-events-cloudsentinel-detector]
+module.detection.aws_cloudwatch_event_target.root_usage_to_detector: Creation complete after 1s [id=cloudsentinel-root-usage-cloudsentinel-detector]
+
+Apply complete! Resources: 6 added, 0 changed, 2 destroyed.
+
+Outputs:
+
+aws_region = "ap-southeast-2"
+budget_name = "cloudsentinel-monthly-tripwire"
+detector_function_name = "cloudsentinel-detector"
+investigator_role_arn = "arn:aws:iam::<ACCOUNT_ID>:role/cloudsentinel-investigator"
+lab_user_arn = "arn:aws:iam::<ACCOUNT_ID>:user/cloudsentinel-lab-user"
+lab_user_name = "cloudsentinel-lab-user"
+lab_weak_boundary_arn = "arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-boundary"
+responder_function_name = "cloudsentinel-responder"
+sns_topic_arn = "arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts"
+trail_arn = "arn:aws:cloudtrail:ap-southeast-2:<ACCOUNT_ID>:trail/cloudsentinel-trail"
+trail_bucket_name = "cloudsentinel-trail-<ACCOUNT_ID>"
+
+real	0m26.735s
+user	0m4.007s
+sys	0m0.712s

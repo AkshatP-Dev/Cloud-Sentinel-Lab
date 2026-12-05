@@ -1,0 +1,79 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: ./scripts/simulate_events.sh d02 / d03 / d04 / d05 (09:21:12Z - 09:21:31Z). d05 aborted: AccessControlListNotSupported.
+
+######## d02  start 2026-12-05T09:21:12Z
+Using:
+  trail bucket:     cloudsentinel-trail-<ACCOUNT_ID>
+  lab user:         cloudsentinel-lab-user
+  region:           ap-southeast-2
+  detector function: cloudsentinel-detector
+
+== D-02: logging tamper (re-asserting the trail bucket's existing versioning state) ==
+Called PutBucketVersioning with Status=Enabled — the value it already had.
+This is a genuine CloudTrail event; nothing about the bucket's actual protection changed.
+     aws logs tail /aws/lambda/cloudsentinel-detector --region ap-southeast-2 --since 2m --follow
+######## d02  end   2026-12-05T09:21:15Z
+######## d03  start 2026-12-05T09:21:15Z
+Using:
+  trail bucket:     cloudsentinel-trail-<ACCOUNT_ID>
+  lab user:         cloudsentinel-lab-user
+  region:           ap-southeast-2
+  detector function: cloudsentinel-detector
+
+== D-03: privilege escalation (throwaway lab-scoped IAM user + policy attach) ==
+{
+    "User": {
+        "Path": "/",
+        "UserName": "cloudsentinel-lab-sim-user",
+        "UserId": "AIDA<REDACTED>",
+        "Arn": "arn:aws:iam::<ACCOUNT_ID>:user/cloudsentinel-lab-sim-user",
+        "CreateDate": "2026-12-05T09:21:18+00:00",
+        "Tags": [
+            {
+                "Key": "project",
+                "Value": "cloudsentinel"
+            }
+        ]
+    }
+}
+Created cloudsentinel-lab-sim-user (CreateUser).
+Attached AWS-managed ReadOnlyAccess to cloudsentinel-lab-sim-user (AttachUserPolicy).
+Cleaning up immediately (detach + delete) so nothing standing is left behind...
+Deleted cloudsentinel-lab-sim-user.
+     aws logs tail /aws/lambda/cloudsentinel-detector --region ap-southeast-2 --since 2m --follow
+######## d03  end   2026-12-05T09:21:21Z
+######## d04  start 2026-12-05T09:21:21Z
+Using:
+  trail bucket:     cloudsentinel-trail-<ACCOUNT_ID>
+  lab user:         cloudsentinel-lab-user
+  region:           ap-southeast-2
+  detector function: cloudsentinel-detector
+
+== D-04: access key created (on the lab user — this ALSO triggers the automated responder) ==
+Created a new access key on cloudsentinel-lab-user.
+(Key material was written to /tmp/cloudsentinel-sim-key.json — delete that file once you're
+ done; it's a real, if now-hopefully-deactivated, credential.)
+
+This should trigger the responder Lambda automatically. Give it a minute, then check:
+  aws iam list-access-keys --user-name cloudsentinel-lab-user --region ap-southeast-2
+  (expect Status: Inactive on the key you just created, if the responder ran successfully)
+  aws logs tail /aws/lambda/cloudsentinel-responder --region ap-southeast-2 --since 2m
+     aws logs tail /aws/lambda/cloudsentinel-detector --region ap-southeast-2 --since 2m --follow
+######## d04  end   2026-12-05T09:21:25Z
+######## d05  start 2026-12-05T09:21:25Z
+Using:
+  trail bucket:     cloudsentinel-trail-<ACCOUNT_ID>
+  lab user:         cloudsentinel-lab-user
+  region:           ap-southeast-2
+  detector function: cloudsentinel-detector
+
+== D-05: bucket exposure (throwaway bucket, re-asserting a private ACL) ==
+{
+    "Location": "http://cloudsentinel-lab-sim-1796462487.s3.amazonaws.com/",
+    "BucketArn": "arn:aws:s3:::cloudsentinel-lab-sim-1796462487"
+}
+Created throwaway bucket cloudsentinel-lab-sim-1796462487.
+
+aws: [ERROR]: An error occurred (AccessControlListNotSupported) when calling the PutBucketAcl operation: The bucket does not allow ACLs
+######## d05  end   2026-12-05T09:21:31Z

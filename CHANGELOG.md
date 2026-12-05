@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.3.0] — 2026-12-05 — First real deployment (AWS project, `ap-southeast-2`)
+
+Deployed, tested, simulated and destroyed once. Full evidence and twelve findings in `RESULTS.md`.
+
+**Fixed**
+- `terraform apply` failed on a new AWS account: Lambda refuses any reserved concurrency when the account quota is
+  the default 10. The module variable `reserved_concurrency` is now exposed by `terraform/environments/lab`
+  (default `5`, unchanged); set `-1` on a new account. `terraform.tfvars.example` documents it.
+- `scripts/simulate_events.sh d05` failed on current S3 (new buckets have ACLs disabled) and left its throwaway
+  bucket behind. The bucket is created with `--object-ownership BucketOwnerPreferred` and removed in an `EXIT` trap.
+- `tests/live/test_permission_boundary_simulation.py::…::test_create_user_in_lab_prefix_with_tag_is_allowed` omitted
+  `iam:PermissionsBoundary`, contradicting the §3.5 requirement; it now passes the boundary ARN. 22 / 22 pass.
+
+**Verified live (first time)**
+- 30 resources apply; post-apply `terraform plan` = *No changes*; 28 of 29 live tests pass; D-02 and D-05 alert by
+  e-mail ≈ 7–8 s after the CloudTrail event; the D-04 responder deactivates a real key in ≈ 5.7 s (direct invoke);
+  `teardown.sh` leaves nothing tagged behind.
+
+**Found, not changed (documented in `RESULTS.md`, `SECURITY.md`, `TESTING.md`, `README.md`)**
+- IAM events never reach EventBridge outside `us-east-1`: D-03, D-04 and the automated response are inert in
+  `ap-southeast-2`; `test_live_detection_flow.py` fails there.
+- D-03 alerts on Lambda's own `AssumeRole` (7 of 16 alert e-mails).
+- `teardown.sh` stops at `BucketNotEmpty` on the versioned trail bucket and can leave the detector's log group behind.
+- One simulated `PutBucketVersioning` event never reached the detector.
+
 ## [0.2.2] — 2026-12-05 — First run with Terraform available; reproducibility fixes
 
 No behavior change to the detectors, responder, or Terraform. Verification, tooling and docs only.

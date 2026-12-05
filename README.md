@@ -6,10 +6,12 @@ identity, and — for the one detection where automated action is actually appro
 contains the incident by deactivating the exposed credential. Every other finding is alert-only.
 
 **Build status:** infrastructure, application code, and the full offline test/verification suite are
-complete and passing (see below) — re-verified 2026-12-05, now including `terraform fmt`, `init` and
-`validate`. This has **not yet been deployed to real AWS**: no AWS account was available to the sessions
-that built and verified it. `RESULTS.md` is the live tracker for what's been verified; until its deployment
-sections are filled in, treat any claim about real AWS behavior as **requires verification**, not confirmed.
+complete and passing (see below) — re-verified 2026-12-05, including `terraform fmt`, `init` and `validate`.
+It was also **deployed once to real AWS on 2026-12-05** (one project, Region `ap-southeast-2`, torn down the
+same day). The stack applies and tears down, 28 of 29 live tests pass, and D-02 / D-05 alert end to end. **D-03
+and D-04 (and so the automated response) do not trigger when deployed outside `us-east-1`**, because AWS
+delivers IAM events to EventBridge only there — a `us-east-1` deployment has not been tested. See `RESULTS.md`
+for the evidence and all twelve findings.
 
 ```
 Unit tests:           36 passed, 0 failed
@@ -18,7 +20,7 @@ Checkov:              59 passed, 0 failed, 23 skipped (all documented — see SE
 Structural validator: PASS
 terraform fmt/validate: PASS (Terraform 1.17.3, AWS provider 5.100.0)
 Local simulation:     17/17 scenario checks (moto — not live AWS)
-Live AWS tests:       REQUIRES VERIFICATION — 29 skipped, see RESULTS.md
+Live AWS tests:       28 passed, 1 failed (ap-southeast-2; the failure is the IAM-event limitation) — see RESULTS.md
 ```
 
 No AWS account? `python3 scripts/dev/local_simulation.py` (or `make demo-local`) runs the real detector and

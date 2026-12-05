@@ -1,0 +1,94 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: terraform apply -target=aws_budgets_budget.cost_tripwire  (09:15:09Z - 09:15:22Z)
+
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_budgets_budget.cost_tripwire will be created
+  + resource "aws_budgets_budget" "cost_tripwire" {
+      + account_id        = (known after apply)
+      + arn               = (known after apply)
+      + budget_type       = "COST"
+      + id                = (known after apply)
+      + limit_amount      = "5"
+      + limit_unit        = "USD"
+      + name              = "cloudsentinel-monthly-tripwire"
+      + name_prefix       = (known after apply)
+      + tags_all          = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + time_period_end   = "2087-06-15_00:00"
+      + time_period_start = "2024-01-01_00:00"
+      + time_unit         = "MONTHLY"
+
+      + cost_filter (known after apply)
+
+      + cost_types (known after apply)
+
+      + notification {
+          + comparison_operator        = "GREATER_THAN"
+          + notification_type          = "ACTUAL"
+          + subscriber_email_addresses = [
+              + "<ALERT_EMAIL>",
+            ]
+          + subscriber_sns_topic_arns  = []
+          + threshold                  = 100
+          + threshold_type             = "PERCENTAGE"
+        }
+      + notification {
+          + comparison_operator        = "GREATER_THAN"
+          + notification_type          = "ACTUAL"
+          + subscriber_email_addresses = [
+              + "<ALERT_EMAIL>",
+            ]
+          + subscriber_sns_topic_arns  = []
+          + threshold                  = 80
+          + threshold_type             = "PERCENTAGE"
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + budget_name = "cloudsentinel-monthly-tripwire"
+aws_budgets_budget.cost_tripwire: Creating...
+aws_budgets_budget.cost_tripwire: Creation complete after 9s [id=<ACCOUNT_ID>:cloudsentinel-monthly-tripwire]
+
+Warning: Resource targeting is in effect
+
+You are creating a plan with the -target option, which means that the result
+of this plan may not represent all of the changes requested by the current
+configuration.
+
+The -target option is not for routine use, and is provided only for
+exceptional situations such as recovering from errors or mistakes, or when
+Terraform specifically suggests to use it as part of an error message.
+
+Warning: Applied changes may be incomplete
+
+The plan was created with the -target option in effect, so some changes
+requested in the configuration may have been ignored and the output values
+may not be fully updated. Run the following command to verify that no other
+changes are pending:
+    terraform plan
+
+Note that the -target option is not suitable for routine use, and is provided
+only for exceptional situations such as recovering from errors or mistakes,
+or when Terraform specifically suggests to use it as part of an error
+message.
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+budget_name = "cloudsentinel-monthly-tripwire"
+
+real	0m13.533s
+user	0m3.702s
+sys	0m0.760s

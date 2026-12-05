@@ -1,21 +1,8 @@
 # evidence/cloudtrail-events/
 
-**Status: empty — REQUIRES VERIFICATION.** Capture here after running `scripts/simulate_events.sh`
-against a real deployment.
+**Status: partially captured 2026-12-05.** `region-lookup-20261205T093200Z.txt` counts, per Region, the CloudTrail `LookupEvents`
+records for each simulated event name. It is the evidence for `RESULTS.md` finding 6: IAM events (`CreateAccessKey`,
+`UpdateAccessKey`, `CreateUser`, `AttachUserPolicy`, `DeleteUser`) are recorded in **us-east-1** and in **none** of
+`ap-southeast-2`'s, while the S3 events are in `ap-southeast-2` only.
 
-For each simulation, save the raw CloudTrail record that triggered a detection:
-
-```bash
-aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=CreateAccessKey \
-  --max-results 1 \
-  > evidence/cloudtrail-events/d04-createaccesskey-$(date -u +%Y%m%dT%H%M%SZ).json
-```
-
-Repeat with the relevant `EventName` for D-02, D-03, and D-05 (see each detection's `.md` in
-`detections/` for its matched event names). This is the raw proof that the simulated action produced a
-real, CloudTrail-logged API call — not a synthetic test fixture.
-
-**Before committing:** these captures include your AWS account ID and IAM ARNs. Review each file and
-redact anything more sensitive than that (there shouldn't be — CloudTrail management events don't
-include credential material), consistent with `SECURITY.md`'s secrets-handling statement.
+Raw per-event JSON records were not saved. If you add them, review them first: they contain account IDs and ARNs.

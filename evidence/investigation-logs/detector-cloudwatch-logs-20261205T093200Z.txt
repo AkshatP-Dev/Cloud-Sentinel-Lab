@@ -1,0 +1,81 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# /aws/lambda/cloudsentinel-detector, 09:15Z - 09:31Z. 14 invocations, 15 findings (7x D-03 AssumeRole by lambda.amazonaws.com, 5x D-02, 2x D-05, 1x D-04).
+
+2026-12-05T09:21:35.681Z  INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-05T09:21:36.016Z  START RequestId: 9c0be33a-e21d-4f6b-bcd6-8bc966a60c51 Version: $LATEST
+2026-12-05T09:21:36.017Z  [INFO]	2026-12-05T09:21:36.017Z	9c0be33a-e21d-4f6b-bcd6-8bc966a60c51	Evaluating event: {"eventName": "PutBucketAcl", "eventSource": "s3.amazonaws.com", "eventId": "896b30cc-9dfe-41b3-8bab-8ba052a771e5"}
+2026-12-05T09:21:36.033Z  END RequestId: 9c0be33a-e21d-4f6b-bcd6-8bc966a60c51
+2026-12-05T09:21:36.034Z  REPORT RequestId: 9c0be33a-e21d-4f6b-bcd6-8bc966a60c51	Duration: 2.30 ms	Billed Duration: 334 ms	Memory Size: 128 MB	Max Memory Used: 66 MB	Init Duration: 331.06 ms
+2026-12-05T09:21:46.863Z  START RequestId: c5e041c1-2560-4dc4-87da-321aa53de4ca Version: $LATEST
+2026-12-05T09:21:46.864Z  [INFO]	2026-12-05T09:21:46.864Z	c5e041c1-2560-4dc4-87da-321aa53de4ca	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "70090dc4-30f6-3fd2-bb95-447bf295c9ba"}
+2026-12-05T09:21:46.864Z  [INFO]	2026-12-05T09:21:46.864Z	c5e041c1-2560-4dc4-87da-321aa53de4ca	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:21:47.036Z  [INFO]	2026-12-05T09:21:47.036Z	c5e041c1-2560-4dc4-87da-321aa53de4ca	Found credentials in environment variables.
+2026-12-05T09:21:47.445Z  INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-05T09:21:47.718Z  START RequestId: 8e864b30-ebcc-4d5e-a4c2-ff52cdc36002 Version: $LATEST
+2026-12-05T09:21:47.718Z  [INFO]	2026-12-05T09:21:47.718Z	8e864b30-ebcc-4d5e-a4c2-ff52cdc36002	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "f1d9280b-83d8-3fe1-ab6d-dfb920c70b96"}
+2026-12-05T09:21:47.719Z  [INFO]	2026-12-05T09:21:47.719Z	8e864b30-ebcc-4d5e-a4c2-ff52cdc36002	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:21:47.903Z  [INFO]	2026-12-05T09:21:47.903Z	8e864b30-ebcc-4d5e-a4c2-ff52cdc36002	Found credentials in environment variables.
+2026-12-05T09:21:49.294Z  END RequestId: c5e041c1-2560-4dc4-87da-321aa53de4ca
+2026-12-05T09:21:49.294Z  REPORT RequestId: c5e041c1-2560-4dc4-87da-321aa53de4ca	Duration: 2430.19 ms	Billed Duration: 2431 ms	Memory Size: 128 MB	Max Memory Used: 87 MB
+2026-12-05T09:21:49.844Z  START RequestId: e258acf6-7ae4-41ca-b335-225bcc30a87c Version: $LATEST
+2026-12-05T09:21:49.845Z  [INFO]	2026-12-05T09:21:49.845Z	e258acf6-7ae4-41ca-b335-225bcc30a87c	Evaluating event: {"eventName": "DeleteBucket", "eventSource": "s3.amazonaws.com", "eventId": "306d4681-bcfd-49cc-b090-9b3a90cb90e0"}
+2026-12-05T09:21:49.845Z  [INFO]	2026-12-05T09:21:49.845Z	e258acf6-7ae4-41ca-b335-225bcc30a87c	FINDING D-02 CRITICAL: Possible audit-logging tamper: DeleteBucket.
+2026-12-05T09:21:49.876Z  END RequestId: e258acf6-7ae4-41ca-b335-225bcc30a87c
+2026-12-05T09:21:49.876Z  REPORT RequestId: e258acf6-7ae4-41ca-b335-225bcc30a87c	Duration: 30.88 ms	Billed Duration: 31 ms	Memory Size: 128 MB	Max Memory Used: 87 MB
+2026-12-05T09:21:49.982Z  END RequestId: 8e864b30-ebcc-4d5e-a4c2-ff52cdc36002
+2026-12-05T09:21:49.982Z  REPORT RequestId: 8e864b30-ebcc-4d5e-a4c2-ff52cdc36002	Duration: 2264.13 ms	Billed Duration: 2534 ms	Memory Size: 128 MB	Max Memory Used: 87 MB	Init Duration: 269.59 ms
+2026-12-05T09:21:51.792Z  START RequestId: cbd5ce5c-85e7-4f2e-947a-1e05db478b87 Version: $LATEST
+2026-12-05T09:21:51.792Z  [INFO]	2026-12-05T09:21:51.792Z	cbd5ce5c-85e7-4f2e-947a-1e05db478b87	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "57a45983-1124-3aed-b995-31a79d969a90"}
+2026-12-05T09:21:51.792Z  [INFO]	2026-12-05T09:21:51.792Z	cbd5ce5c-85e7-4f2e-947a-1e05db478b87	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:21:51.842Z  END RequestId: cbd5ce5c-85e7-4f2e-947a-1e05db478b87
+2026-12-05T09:21:51.842Z  REPORT RequestId: cbd5ce5c-85e7-4f2e-947a-1e05db478b87	Duration: 49.62 ms	Billed Duration: 50 ms	Memory Size: 128 MB	Max Memory Used: 87 MB
+2026-12-05T09:21:57.650Z  START RequestId: aead757d-04b4-416a-a486-909cfe527cd5 Version: $LATEST
+2026-12-05T09:21:57.651Z  [INFO]	2026-12-05T09:21:57.651Z	aead757d-04b4-416a-a486-909cfe527cd5	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "9d5d92bc-831d-3c5d-99ae-28b1de3fb6f9"}
+2026-12-05T09:21:57.651Z  [INFO]	2026-12-05T09:21:57.651Z	aead757d-04b4-416a-a486-909cfe527cd5	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:21:57.702Z  END RequestId: aead757d-04b4-416a-a486-909cfe527cd5
+2026-12-05T09:21:57.702Z  REPORT RequestId: aead757d-04b4-416a-a486-909cfe527cd5	Duration: 51.26 ms	Billed Duration: 52 ms	Memory Size: 128 MB	Max Memory Used: 87 MB
+2026-12-05T09:24:27.689Z  START RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d Version: $LATEST
+2026-12-05T09:24:27.701Z  [INFO]	2026-12-05T09:24:27.700Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Evaluating event: {"eventName": "CreateAccessKey", "eventSource": "iam.amazonaws.com", "eventId": "d9d9d30e-3493-49f5-be88-0e72829de20a"}
+2026-12-05T09:24:27.701Z  [INFO]	2026-12-05T09:24:27.701Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	FINDING D-04 HIGH: CreateAccessKey for IAM user cloudsentinel-lab-user.
+2026-12-05T09:24:27.955Z  [INFO]	2026-12-05T09:24:27.955Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Invoking responder cloudsentinel-responder for finding d9d9d30e-3493-49f5-be88-0e72829de20a (D-04)
+2026-12-05T09:24:28.422Z  END RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d
+2026-12-05T09:24:28.422Z  REPORT RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Duration: 731.86 ms	Billed Duration: 732 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:24:40.824Z  START RequestId: b11af35a-250f-4c43-a473-31b24dd77ee2 Version: $LATEST
+2026-12-05T09:24:40.825Z  [INFO]	2026-12-05T09:24:40.825Z	b11af35a-250f-4c43-a473-31b24dd77ee2	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "7482b1b7-ed64-3ec7-8632-0f12d0ddd75b"}
+2026-12-05T09:24:40.825Z  [INFO]	2026-12-05T09:24:40.825Z	b11af35a-250f-4c43-a473-31b24dd77ee2	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:24:41.042Z  END RequestId: b11af35a-250f-4c43-a473-31b24dd77ee2
+2026-12-05T09:24:41.042Z  REPORT RequestId: b11af35a-250f-4c43-a473-31b24dd77ee2	Duration: 217.05 ms	Billed Duration: 218 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:25:06.172Z  START RequestId: c2152067-9abc-4d3f-a868-75d88ac50ee0 Version: $LATEST
+2026-12-05T09:25:06.180Z  [INFO]	2026-12-05T09:25:06.180Z	c2152067-9abc-4d3f-a868-75d88ac50ee0	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "1a91123e-e1c9-33ae-a0dd-be483f75bb78"}
+2026-12-05T09:25:06.181Z  [INFO]	2026-12-05T09:25:06.181Z	c2152067-9abc-4d3f-a868-75d88ac50ee0	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:25:06.402Z  END RequestId: c2152067-9abc-4d3f-a868-75d88ac50ee0
+2026-12-05T09:25:06.402Z  REPORT RequestId: c2152067-9abc-4d3f-a868-75d88ac50ee0	Duration: 229.35 ms	Billed Duration: 230 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:25:19.153Z  START RequestId: 75450742-82b3-42d4-9cea-4cc1efa45156 Version: $LATEST
+2026-12-05T09:25:19.154Z  [INFO]	2026-12-05T09:25:19.154Z	75450742-82b3-42d4-9cea-4cc1efa45156	Evaluating event: {"eventName": "PutBucketVersioning", "eventSource": "s3.amazonaws.com", "eventId": "75ba8658-6d76-482d-82fc-51c7c7cb6069"}
+2026-12-05T09:25:19.154Z  [INFO]	2026-12-05T09:25:19.154Z	75450742-82b3-42d4-9cea-4cc1efa45156	FINDING D-02 CRITICAL: Possible audit-logging tamper: PutBucketVersioning.
+2026-12-05T09:25:19.342Z  END RequestId: 75450742-82b3-42d4-9cea-4cc1efa45156
+2026-12-05T09:25:19.342Z  REPORT RequestId: 75450742-82b3-42d4-9cea-4cc1efa45156	Duration: 187.89 ms	Billed Duration: 188 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:25:19.471Z  START RequestId: c5baaf75-2357-409c-8a61-fc0effc1b28f Version: $LATEST
+2026-12-05T09:25:19.472Z  [INFO]	2026-12-05T09:25:19.472Z	c5baaf75-2357-409c-8a61-fc0effc1b28f	Evaluating event: {"eventName": "PutBucketPublicAccessBlock", "eventSource": "s3.amazonaws.com", "eventId": "25b14c4f-5078-4e17-aab7-4192ed2a3f31"}
+2026-12-05T09:25:19.472Z  [INFO]	2026-12-05T09:25:19.472Z	c5baaf75-2357-409c-8a61-fc0effc1b28f	FINDING D-02 CRITICAL: Possible audit-logging tamper: PutBucketPublicAccessBlock.
+2026-12-05T09:25:19.486Z  [INFO]	2026-12-05T09:25:19.486Z	c5baaf75-2357-409c-8a61-fc0effc1b28f	FINDING D-05 HIGH: PutBucketPublicAccessBlock on bucket cloudsentinel-trail-<ACCOUNT_ID> — verify it did not become public.
+2026-12-05T09:25:19.541Z  END RequestId: c5baaf75-2357-409c-8a61-fc0effc1b28f
+2026-12-05T09:25:19.541Z  REPORT RequestId: c5baaf75-2357-409c-8a61-fc0effc1b28f	Duration: 69.68 ms	Billed Duration: 70 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:26:40.965Z  START RequestId: cb564929-befb-4f49-92e1-b5f5c19107d6 Version: $LATEST
+2026-12-05T09:26:40.965Z  [INFO]	2026-12-05T09:26:40.965Z	cb564929-befb-4f49-92e1-b5f5c19107d6	Evaluating event: {"eventName": "PutBucketAcl", "eventSource": "s3.amazonaws.com", "eventId": "ed5abfe4-77b4-423d-bc1f-5a97c5af9a98"}
+2026-12-05T09:26:40.965Z  [INFO]	2026-12-05T09:26:40.965Z	cb564929-befb-4f49-92e1-b5f5c19107d6	FINDING D-02 CRITICAL: Possible audit-logging tamper: PutBucketAcl.
+2026-12-05T09:26:41.173Z  [INFO]	2026-12-05T09:26:41.173Z	cb564929-befb-4f49-92e1-b5f5c19107d6	FINDING D-05 HIGH: PutBucketAcl on bucket cloudsentinel-lab-sim-1796462790 — verify it did not become public.
+2026-12-05T09:26:41.201Z  END RequestId: cb564929-befb-4f49-92e1-b5f5c19107d6
+2026-12-05T09:26:41.201Z  REPORT RequestId: cb564929-befb-4f49-92e1-b5f5c19107d6	Duration: 236.33 ms	Billed Duration: 237 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:26:43.746Z  START RequestId: b125ab15-cbf7-4e67-a047-696707f4df41 Version: $LATEST
+2026-12-05T09:26:43.746Z  [INFO]	2026-12-05T09:26:43.746Z	b125ab15-cbf7-4e67-a047-696707f4df41	Evaluating event: {"eventName": "DeleteBucket", "eventSource": "s3.amazonaws.com", "eventId": "1cc9e9c6-d022-48e5-b8ef-911573c0c1f0"}
+2026-12-05T09:26:43.747Z  [INFO]	2026-12-05T09:26:43.746Z	b125ab15-cbf7-4e67-a047-696707f4df41	FINDING D-02 CRITICAL: Possible audit-logging tamper: DeleteBucket.
+2026-12-05T09:26:43.801Z  END RequestId: b125ab15-cbf7-4e67-a047-696707f4df41
+2026-12-05T09:26:43.801Z  REPORT RequestId: b125ab15-cbf7-4e67-a047-696707f4df41	Duration: 54.87 ms	Billed Duration: 55 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+2026-12-05T09:30:16.549Z  INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-05T09:30:19.651Z  START RequestId: 1f349512-eda7-4cd2-ad95-8a9ec596b100 Version: $LATEST
+2026-12-05T09:30:19.660Z  [INFO]	2026-12-05T09:30:19.660Z	1f349512-eda7-4cd2-ad95-8a9ec596b100	Evaluating event: {"eventName": "AssumeRole", "eventSource": "sts.amazonaws.com", "eventId": "cb82771d-0cbd-379c-ae3e-4d3cc56dfbe6"}
+2026-12-05T09:30:19.660Z  [INFO]	2026-12-05T09:30:19.660Z	1f349512-eda7-4cd2-ad95-8a9ec596b100	FINDING D-03 HIGH: Privilege-escalation-capable action: AssumeRole.
+2026-12-05T09:30:19.947Z  END RequestId: 1f349512-eda7-4cd2-ad95-8a9ec596b100
+2026-12-05T09:30:19.947Z  REPORT RequestId: 1f349512-eda7-4cd2-ad95-8a9ec596b100	Duration: 295.46 ms	Billed Duration: 296 ms	Memory Size: 128 MB	Max Memory Used: 92 MB

@@ -1,0 +1,11 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# /aws/lambda/cloudsentinel-responder. 1 invocation (the D-04 containment test; see evidence/remediation/).
+
+2026-12-05T09:24:28.585Z  INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-05T09:24:28.909Z  START RequestId: 1f8d1200-10ff-4b16-9ada-e6609de59b19 Version: $LATEST
+2026-12-05T09:24:28.910Z  [INFO]	2026-12-05T09:24:28.910Z	1f8d1200-10ff-4b16-9ada-e6609de59b19	Responder invoked with payload: {"rule_id": "D-04", "rule_name": "access_key_created", "severity": "HIGH", "summary": "CreateAccessKey for IAM user cloudsentinel-lab-user.", "event_name": "CreateAccessKey", "event_time": "2026-12-05T09:24:26Z", "aws_region": "us-east-1", "source_ip": "203.0.113.10", "actor_arn": "arn:aws:sts::<ACCOUNT_ID>:assumed-role/AccountFullAccessRole/SYNTHETIC", "event_id": "d9d9d30e-3493-49f5-be88-0e72829de20a", "resource_affected": "cloudsentinel-lab-user", "access_key_id": "AKIA<REDACTED>", "raw_event_excerpt": {"eventName": "CreateAccessKey", "eventSource": "iam.amazonaws.com", "requestParameters": {"userName": "cloudsentinel-lab-user"}, "responseElements": {"accessKey": {"userName": "cloudsentinel-lab-user", "accessKeyId": "AKIA<REDACTED>", "status": "Active"}}, "userIdentity": {"type": "AssumedRole", "arn": "arn:aws:sts::<ACCOUNT_ID>:assumed-role/AccountFullAccessRole/SYNTHETIC"}}}
+2026-12-05T09:24:29.080Z  [INFO]	2026-12-05T09:24:29.080Z	1f8d1200-10ff-4b16-9ada-e6609de59b19	Found credentials in environment variables.
+2026-12-05T09:24:32.358Z  [INFO]	2026-12-05T09:24:32.358Z	1f8d1200-10ff-4b16-9ada-e6609de59b19	Deactivated access key AKIA<REDACTED> on cloudsentinel-lab-user.
+2026-12-05T09:24:32.740Z  END RequestId: 1f8d1200-10ff-4b16-9ada-e6609de59b19
+2026-12-05T09:24:32.740Z  REPORT RequestId: 1f8d1200-10ff-4b16-9ada-e6609de59b19	Duration: 3829.88 ms	Billed Duration: 4151 ms	Memory Size: 128 MB	Max Memory Used: 91 MB	Init Duration: 320.16 ms

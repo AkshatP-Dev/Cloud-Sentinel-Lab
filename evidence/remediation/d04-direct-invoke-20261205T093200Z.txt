@@ -1,0 +1,18 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Real IAM key on the lab user; detector invoked DIRECTLY with a synthetic EventBridge event (the real IAM event never reaches this region's EventBridge). Not an EventBridge-triggered run.
+
+created key AKIA<REDACTED>… at 2026-12-05T09:24:26.887Z
+detector invoke returned 200 after 1.63 s
+START RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d Version: $LATEST
+[INFO]	2026-12-05T09:24:27.700Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Evaluating event: {"eventName": "CreateAccessKey", "eventSource": "iam.amazonaws.com", "eventId": "d9d9d30e-3493-49f5-be88-0e72829de20a"}
+[INFO]	2026-12-05T09:24:27.701Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	FINDING D-04 HIGH: CreateAccessKey for IAM user cloudsentinel-lab-user.
+[INFO]	2026-12-05T09:24:27.955Z	c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Invoking responder cloudsentinel-responder for finding d9d9d30e-3493-49f5-be88-0e72829de20a (D-04)
+END RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d
+REPORT RequestId: c6253939-6b6b-4e15-827a-0daf4cc2ec1d	Duration: 731.86 ms	Billed Duration: 732 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
+
+key INACTIVE at 2026-12-05T09:24:32.608Z
+detector-invoke -> key Inactive: 5.72 s ; key-create -> Inactive: 5.72 s
+RESP| 09:24:28.910 [INFO]	2026-12-05T09:24:28.910Z	1f8d1200-10ff-4b16-9ada-e6609de59b19	Responder invoked with payload: {"rule_id": "D-04", "rule_name": "access_key_created", "severity": "HIGH", "summary": "CreateAccessKey for IAM user cloudsentinel-lab-user.", "event_name": "CreateAccessKey", "event_time": "2026-12-0
+RESP| 09:24:29.080 [INFO]	2026-12-05T09:24:29.080Z	1f8d1200-10ff-4b16-9ada-e6609de59b19	Found credentials in environment variables.
+deleted key; remaining: []

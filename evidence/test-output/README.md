@@ -1,7 +1,16 @@
 # evidence/test-output/
 
-**Status: partially available — see below.** This folder is for saved `pytest` output, particularly
-`tests/live/` runs that could not happen without a real AWS deployment.
+**Status: available, including the first live run (2026-12-05).** This folder is for saved `pytest` and simulation output.
+
+Live run captures (`20261205T093200Z`, `ap-southeast-2`; identifiers redacted):
+
+| File | What it is |
+|---|---|
+| `live-suite-first-run-20261205T093200Z.txt` | `pytest tests/live -v -rs` — **27 passed, 2 failed** (one stale test, one IAM-event/region limitation) |
+| `live-suite-final-20261205T093200Z.txt` | same, after fixing the stale test — **28 passed, 1 failed** (`test_live_detection_flow`, finding 6) |
+| `simulate-events-d02-d05-first-run-20261205T093200Z.txt` | `simulate_events.sh d02`, `d03`, `d04`, `d05` — `d05` aborted on `AccessControlListNotSupported` |
+| `simulate-events-d05-fixed-20261205T093200Z.txt` | `simulate_events.sh d05` after the script fix — completed and cleaned up |
+
 
 Captured 2026-12-05 (`20261205T084638Z`), Python 3.13.18, no AWS credentials:
 
@@ -19,13 +28,13 @@ To reproduce your own timestamped record:
 pytest tests/unit tests/offline -v > evidence/test-output/unit-offline-$(date -u +%Y%m%dT%H%M%SZ).txt 2>&1
 ```
 
-What genuinely requires a real deployment and hasn't run yet:
+The live capture command (already run once, above):
 
 ```bash
 pytest tests/live -v > evidence/test-output/live-$(date -u +%Y%m%dT%H%M%SZ).txt 2>&1
 ```
 
-The `tests/live/` capture is the single most important file this folder is waiting on — it's the
+The `tests/live/` capture is the most important file in this folder — it's the
 automated version of most of the manual evidence collected elsewhere in `evidence/`, including the
 permission-boundary `iam:SimulatePrincipalPolicy` checks (`IAM_DESIGN.md` §3.4) and the end-to-end D-04
 flow (`INCIDENT_RESPONSE.md`).

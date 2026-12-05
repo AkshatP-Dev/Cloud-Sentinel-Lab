@@ -1,0 +1,847 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: terraform apply  (09:15:31Z - 09:16:47Z). FAILED: Lambda PutFunctionConcurrency (account quota is 10). See RESULTS.md finding 5.
+
+module.detection.data.archive_file.responder: Reading...
+module.detection.data.archive_file.detector: Reading...
+module.detection.data.archive_file.responder: Read complete after 0s [id=517a7c5c535627a5d121d2431d384b19f0cd7c94]
+module.detection.data.archive_file.detector: Read complete after 0s [id=7d78490bcab8fd24d159d44c7105a4b718f88fca]
+data.aws_caller_identity.current: Reading...
+data.aws_caller_identity.current: Read complete after 0s [id=<ACCOUNT_ID>]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.detection.aws_cloudwatch_event_rule.root_usage will be created
+  + resource "aws_cloudwatch_event_rule" "root_usage" {
+      + arn            = (known after apply)
+      + description    = "D-01: any AWS API call or console sign-in performed as the root user, in any service. Matches on userIdentity.type, not eventName, since root usage is inherently unscoped."
+      + event_bus_name = "default"
+      + event_pattern  = jsonencode(
+            {
+              + detail      = {
+                  + userIdentity = {
+                      + type = [
+                          + "Root",
+                        ]
+                    }
+                }
+              + detail-type = [
+                  + "AWS API Call via CloudTrail",
+                  + "AWS Console Sign In via CloudTrail",
+                ]
+            }
+        )
+      + force_destroy  = false
+      + id             = (known after apply)
+      + name           = "cloudsentinel-root-usage"
+      + name_prefix    = (known after apply)
+      + tags           = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all       = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.detection.aws_cloudwatch_event_rule.scoped_events will be created
+  + resource "aws_cloudwatch_event_rule" "scoped_events" {
+      + arn            = (known after apply)
+      + description    = "D-02/D-03/D-04/D-05: logging tamper, privilege escalation, access key creation, and bucket exposure — matched by eventName across IAM/S3/STS/CloudTrail."
+      + event_bus_name = "default"
+      + event_pattern  = jsonencode(
+            {
+              + detail      = {
+                  + eventName = [
+                      + "StopLogging",
+                      + "DeleteTrail",
+                      + "UpdateTrail",
+                      + "PutEventSelectors",
+                      + "RemoveTags",
+                      + "PutBucketPolicy",
+                      + "DeleteBucketPolicy",
+                      + "PutBucketPublicAccessBlock",
+                      + "PutPublicAccessBlock",
+                      + "DeleteBucketPublicAccessBlock",
+                      + "DeletePublicAccessBlock",
+                      + "PutBucketAcl",
+                      + "PutBucketVersioning",
+                      + "DeleteBucket",
+                      + "PutLifecycleConfiguration",
+                      + "CreateUser",
+                      + "AttachUserPolicy",
+                      + "AttachRolePolicy",
+                      + "PutUserPolicy",
+                      + "PutRolePolicy",
+                      + "CreatePolicyVersion",
+                      + "PassRole",
+                      + "AssumeRole",
+                      + "PutUserPermissionsBoundary",
+                      + "DeleteUserPermissionsBoundary",
+                      + "PutRolePermissionsBoundary",
+                      + "DeleteRolePermissionsBoundary",
+                      + "CreateAccessKey",
+                      + "UpdateAccessKey",
+                    ]
+                }
+              + detail-type = [
+                  + "AWS API Call via CloudTrail",
+                ]
+              + source      = [
+                  + "aws.iam",
+                  + "aws.s3",
+                  + "aws.sts",
+                  + "aws.cloudtrail",
+                ]
+            }
+        )
+      + force_destroy  = false
+      + id             = (known after apply)
+      + name           = "cloudsentinel-scoped-events"
+      + name_prefix    = (known after apply)
+      + tags           = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all       = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.detection.aws_cloudwatch_event_target.root_usage_to_detector will be created
+  + resource "aws_cloudwatch_event_target" "root_usage_to_detector" {
+      + arn            = (known after apply)
+      + event_bus_name = "default"
+      + force_destroy  = false
+      + id             = (known after apply)
+      + rule           = "cloudsentinel-root-usage"
+      + target_id      = "cloudsentinel-detector"
+    }
+
+  # module.detection.aws_cloudwatch_event_target.scoped_events_to_detector will be created
+  + resource "aws_cloudwatch_event_target" "scoped_events_to_detector" {
+      + arn            = (known after apply)
+      + event_bus_name = "default"
+      + force_destroy  = false
+      + id             = (known after apply)
+      + rule           = "cloudsentinel-scoped-events"
+      + target_id      = "cloudsentinel-detector"
+    }
+
+  # module.detection.aws_cloudwatch_log_group.detector will be created
+  + resource "aws_cloudwatch_log_group" "detector" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/lambda/cloudsentinel-detector"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags              = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all          = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.detection.aws_cloudwatch_log_group.responder will be created
+  + resource "aws_cloudwatch_log_group" "responder" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/lambda/cloudsentinel-responder"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags              = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all          = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.detection.aws_lambda_function.detector will be created
+  + resource "aws_lambda_function" "detector" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "../../modules/detection/build/detector.zip"
+      + function_name                  = "cloudsentinel-detector"
+      + handler                        = "handler.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + reserved_concurrent_executions = 5
+      + role                           = (known after apply)
+      + runtime                        = "python3.12"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "0QnsJYJGjnad1k9rDbUD7rIcnrKVeFbxRLK+m53LGac="
+      + source_code_size               = (known after apply)
+      + tags                           = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all                       = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = (known after apply)
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # module.detection.aws_lambda_function.responder will be created
+  + resource "aws_lambda_function" "responder" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "../../modules/detection/build/responder.zip"
+      + function_name                  = "cloudsentinel-responder"
+      + handler                        = "handler.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + reserved_concurrent_executions = 5
+      + role                           = (known after apply)
+      + runtime                        = "python3.12"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "BSbvJL8sY19tUZGfBhti/GrgG6vvwYR1ufLYqmMk/Pc="
+      + source_code_size               = (known after apply)
+      + tags                           = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all                       = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = (known after apply)
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # module.detection.aws_lambda_permission.allow_eventbridge_root_usage will be created
+  + resource "aws_lambda_permission" "allow_eventbridge_root_usage" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "cloudsentinel-detector"
+      + id                  = (known after apply)
+      + principal           = "events.amazonaws.com"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowEventBridgeRootUsage"
+      + statement_id_prefix = (known after apply)
+    }
+
+  # module.detection.aws_lambda_permission.allow_eventbridge_scoped_events will be created
+  + resource "aws_lambda_permission" "allow_eventbridge_scoped_events" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "cloudsentinel-detector"
+      + id                  = (known after apply)
+      + principal           = "events.amazonaws.com"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowEventBridgeScopedEvents"
+      + statement_id_prefix = (known after apply)
+    }
+
+  # module.detection.aws_sns_topic.alerts will be created
+  + resource "aws_sns_topic" "alerts" {
+      + arn                         = (known after apply)
+      + beginning_archive_time      = (known after apply)
+      + content_based_deduplication = false
+      + fifo_throughput_scope       = (known after apply)
+      + fifo_topic                  = false
+      + id                          = (known after apply)
+      + kms_master_key_id           = "alias/aws/sns"
+      + name                        = "cloudsentinel-alerts"
+      + name_prefix                 = (known after apply)
+      + owner                       = (known after apply)
+      + policy                      = (known after apply)
+      + signature_version           = (known after apply)
+      + tags                        = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all                    = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + tracing_config              = (known after apply)
+    }
+
+  # module.detection.aws_sns_topic_subscription.alert_email will be created
+  + resource "aws_sns_topic_subscription" "alert_email" {
+      + arn                             = (known after apply)
+      + confirmation_timeout_in_minutes = 1
+      + confirmation_was_authenticated  = (known after apply)
+      + endpoint                        = "<ALERT_EMAIL>"
+      + endpoint_auto_confirms          = false
+      + filter_policy_scope             = (known after apply)
+      + id                              = (known after apply)
+      + owner_id                        = (known after apply)
+      + pending_confirmation            = (known after apply)
+      + protocol                        = "email"
+      + raw_message_delivery            = false
+      + topic_arn                       = (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role.investigator will be created
+  + resource "aws_iam_role" "investigator" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Condition = {
+                          + Bool = {
+                              + "aws:MultiFactorAuthPresent" = "true"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + AWS = "arn:aws:iam::<ACCOUNT_ID>:role/managed/AccountFullAccessRole"
+                        }
+                      + Sid       = "AllowOperatorAssumeWithMFA"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "cloudsentinel-investigator"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all              = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role.lambda_detector_exec will be created
+  + resource "aws_iam_role" "lambda_detector_exec" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                      + Sid       = "AllowLambdaServiceToAssume"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "cloudsentinel-detector-exec"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all              = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role.lambda_responder_exec will be created
+  + resource "aws_iam_role" "lambda_responder_exec" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                      + Sid       = "AllowLambdaServiceToAssume"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "cloudsentinel-responder-exec"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all              = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role_policy.investigator_readonly will be created
+  + resource "aws_iam_role_policy" "investigator_readonly" {
+      + id          = (known after apply)
+      + name        = "investigator-readonly"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role_policy.lambda_detector_exec will be created
+  + resource "aws_iam_role_policy" "lambda_detector_exec" {
+      + id          = (known after apply)
+      + name        = "detector-exec-policy"
+      + name_prefix = (known after apply)
+      + policy      = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = "sns:Publish"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts"
+                      + Sid      = "PublishFindings"
+                    },
+                  + {
+                      + Action   = [
+                          + "iam:GetPolicyVersion",
+                          + "iam:GetPolicy",
+                          + "iam:GetUserPolicy",
+                          + "iam:GetRolePolicy",
+                          + "iam:ListAttachedUserPolicies",
+                          + "iam:ListAttachedRolePolicies",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "InspectAttachedIamPolicyContent"
+                    },
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:ap-southeast-2:<ACCOUNT_ID>:log-group:/aws/lambda/cloudsentinel-detector*"
+                      + Sid      = "WriteOwnLogs"
+                    },
+                  + {
+                      + Action   = "lambda:InvokeFunction"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:lambda:ap-southeast-2:<ACCOUNT_ID>:function:cloudsentinel-responder"
+                      + Sid      = "InvokeResponderOnConfirmedFinding"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + role        = (known after apply)
+    }
+
+  # module.iam_hardened.aws_iam_role_policy.lambda_responder_exec will be created
+  + resource "aws_iam_role_policy" "lambda_responder_exec" {
+      + id          = (known after apply)
+      + name        = "responder-exec-policy"
+      + name_prefix = (known after apply)
+      + policy      = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "iam:ListAccessKeys",
+                          + "iam:GetAccessKeyLastUsed",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:iam::<ACCOUNT_ID>:user/cloudsentinel-lab-user"
+                      + Sid      = "ReadLabIdentityAccessKeysOnly"
+                    },
+                  + {
+                      + Action   = "iam:UpdateAccessKey"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:iam::<ACCOUNT_ID>:user/cloudsentinel-lab-user"
+                      + Sid      = "DeactivateAccessKeyOnLabIdentityOnly"
+                    },
+                  + {
+                      + Action   = "sns:Publish"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts"
+                      + Sid      = "PublishContainmentNotice"
+                    },
+                  + {
+                      + Action   = [
+                          + "logs:CreateLogGroup",
+                          + "logs:CreateLogStream",
+                          + "logs:PutLogEvents",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:logs:ap-southeast-2:<ACCOUNT_ID>:log-group:/aws/lambda/cloudsentinel-responder*"
+                      + Sid      = "WriteOwnLogs"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + role        = (known after apply)
+    }
+
+  # module.iam_lab_weak.aws_iam_policy.lab_weak_attached will be created
+  + resource "aws_iam_policy" "lab_weak_attached" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Intentionally over-permissive policy attached to the lab user. Safe ONLY because of the permission boundary above — never attach this policy to any identity that lacks an equivalent boundary."
+      + id               = (known after apply)
+      + name             = "cloudsentinel-lab-weak-attached"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = "*"
+                      + Effect   = "Allow"
+                      + Resource = "*"
+                      + Sid      = "IntentionallyOverPermissive"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags             = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all         = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.iam_lab_weak.aws_iam_policy.lab_weak_boundary will be created
+  + resource "aws_iam_policy" "lab_weak_boundary" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Permission boundary for the intentionally-weak CloudSentinel lab user. This is the real ceiling on what the lab identity can do — see this module's main.tf header and IAM_DESIGN.md before changing it."
+      + id               = (known after apply)
+      + name             = "cloudsentinel-lab-weak-boundary"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = (known after apply)
+      + policy_id        = (known after apply)
+      + tags             = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all         = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.iam_lab_weak.aws_iam_user.lab will be created
+  + resource "aws_iam_user" "lab" {
+      + arn                  = (known after apply)
+      + force_destroy        = false
+      + id                   = (known after apply)
+      + name                 = "cloudsentinel-lab-user"
+      + path                 = "/"
+      + permissions_boundary = (known after apply)
+      + tags                 = {
+          + "project" = "cloudsentinel"
+          + "purpose" = "intentionally-weak-lab-identity"
+        }
+      + tags_all             = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+          + "purpose"    = "intentionally-weak-lab-identity"
+        }
+      + unique_id            = (known after apply)
+    }
+
+  # module.iam_lab_weak.aws_iam_user_policy_attachment.lab_weak will be created
+  + resource "aws_iam_user_policy_attachment" "lab_weak" {
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+      + user       = "cloudsentinel-lab-user"
+    }
+
+  # module.logging.aws_cloudtrail.this will be created
+  + resource "aws_cloudtrail" "this" {
+      + arn                           = (known after apply)
+      + enable_log_file_validation    = true
+      + enable_logging                = true
+      + home_region                   = (known after apply)
+      + id                            = (known after apply)
+      + include_global_service_events = true
+      + is_multi_region_trail         = true
+      + is_organization_trail         = false
+      + name                          = "cloudsentinel-trail"
+      + s3_bucket_name                = (known after apply)
+      + sns_topic_arn                 = (known after apply)
+      + tags                          = {
+          + "project" = "cloudsentinel"
+        }
+      + tags_all                      = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+        }
+    }
+
+  # module.logging.aws_s3_bucket.trail will be created
+  + resource "aws_s3_bucket" "trail" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "cloudsentinel-trail-<ACCOUNT_ID>"
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "project" = "cloudsentinel"
+          + "purpose" = "cloudtrail-log-storage"
+        }
+      + tags_all                    = {
+          + "managed_by" = "terraform"
+          + "project"    = "cloudsentinel"
+          + "purpose"    = "cloudtrail-log-storage"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.logging.aws_s3_bucket_lifecycle_configuration.trail will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "trail" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-cloudtrail-logs"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 7
+            }
+
+          + expiration {
+              + days                         = 90
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 90
+            }
+        }
+    }
+
+  # module.logging.aws_s3_bucket_policy.trail will be created
+  + resource "aws_s3_bucket_policy" "trail" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + policy = (known after apply)
+    }
+
+  # module.logging.aws_s3_bucket_public_access_block.trail will be created
+  + resource "aws_s3_bucket_public_access_block" "trail" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # module.logging.aws_s3_bucket_server_side_encryption_configuration.trail will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "trail" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + rule {
+          + bucket_key_enabled = true
+
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # module.logging.aws_s3_bucket_versioning.trail will be created
+  + resource "aws_s3_bucket_versioning" "trail" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+Plan: 29 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + aws_region              = "ap-southeast-2"
+  + detector_function_name  = "cloudsentinel-detector"
+  + investigator_role_arn   = (known after apply)
+  + lab_user_arn            = (known after apply)
+  + lab_user_name           = "cloudsentinel-lab-user"
+  + lab_weak_boundary_arn   = (known after apply)
+  + responder_function_name = "cloudsentinel-responder"
+  + sns_topic_arn           = (known after apply)
+  + trail_arn               = (known after apply)
+  + trail_bucket_name       = (known after apply)
+module.detection.aws_cloudwatch_event_rule.scoped_events: Creating...
+module.iam_hardened.aws_iam_role.investigator: Creating...
+module.iam_lab_weak.aws_iam_policy.lab_weak_attached: Creating...
+module.detection.aws_cloudwatch_log_group.detector: Creating...
+module.detection.aws_cloudwatch_log_group.responder: Creating...
+module.detection.aws_sns_topic.alerts: Creating...
+module.iam_hardened.aws_iam_role.lambda_responder_exec: Creating...
+module.iam_hardened.aws_iam_role.lambda_detector_exec: Creating...
+module.detection.aws_cloudwatch_event_rule.root_usage: Creating...
+module.logging.aws_s3_bucket.trail: Creating...
+module.iam_lab_weak.aws_iam_policy.lab_weak_attached: Creation complete after 0s [id=arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-attached]
+module.iam_hardened.aws_iam_role.lambda_detector_exec: Creation complete after 0s [id=cloudsentinel-detector-exec]
+module.iam_hardened.aws_iam_role_policy.lambda_detector_exec: Creating...
+module.iam_hardened.aws_iam_role.lambda_responder_exec: Creation complete after 1s [id=cloudsentinel-responder-exec]
+module.iam_hardened.aws_iam_role_policy.lambda_responder_exec: Creating...
+module.iam_hardened.aws_iam_role.investigator: Creation complete after 1s [id=cloudsentinel-investigator]
+module.iam_hardened.aws_iam_role_policy.lambda_detector_exec: Creation complete after 1s [id=cloudsentinel-detector-exec:detector-exec-policy]
+module.iam_hardened.aws_iam_role_policy.lambda_responder_exec: Creation complete after 0s [id=cloudsentinel-responder-exec:responder-exec-policy]
+module.detection.aws_cloudwatch_log_group.detector: Creation complete after 2s [id=/aws/lambda/cloudsentinel-detector]
+module.detection.aws_cloudwatch_log_group.responder: Creation complete after 2s [id=/aws/lambda/cloudsentinel-responder]
+module.detection.aws_cloudwatch_event_rule.scoped_events: Creation complete after 2s [id=cloudsentinel-scoped-events]
+module.detection.aws_cloudwatch_event_rule.root_usage: Creation complete after 2s [id=cloudsentinel-root-usage]
+module.detection.aws_sns_topic.alerts: Creation complete after 3s [id=arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts]
+module.detection.aws_sns_topic_subscription.alert_email: Creating...
+module.detection.aws_sns_topic_subscription.alert_email: Creation complete after 0s [id=arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts:<SUBSCRIPTION_ID>]
+module.logging.aws_s3_bucket.trail: Creation complete after 6s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.iam_hardened.aws_iam_role_policy.investigator_readonly: Creating...
+module.logging.aws_s3_bucket_versioning.trail: Creating...
+module.logging.aws_s3_bucket_server_side_encryption_configuration.trail: Creating...
+module.logging.aws_s3_bucket_public_access_block.trail: Creating...
+module.iam_lab_weak.aws_iam_policy.lab_weak_boundary: Creating...
+module.logging.aws_s3_bucket_lifecycle_configuration.trail: Creating...
+module.iam_hardened.aws_iam_role_policy.investigator_readonly: Creation complete after 0s [id=cloudsentinel-investigator:investigator-readonly]
+module.iam_lab_weak.aws_iam_policy.lab_weak_boundary: Creation complete after 0s [id=arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-boundary]
+module.iam_lab_weak.aws_iam_user.lab: Creating...
+module.iam_lab_weak.aws_iam_user.lab: Creation complete after 1s [id=cloudsentinel-lab-user]
+module.iam_lab_weak.aws_iam_user_policy_attachment.lab_weak: Creating...
+module.detection.aws_lambda_function.responder: Creating...
+module.detection.aws_lambda_function.detector: Creating...
+module.iam_lab_weak.aws_iam_user_policy_attachment.lab_weak: Creation complete after 0s [id=cloudsentinel-lab-user-20261205091549616300000001]
+module.logging.aws_s3_bucket_public_access_block.trail: Creation complete after 1s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_s3_bucket_policy.trail: Creating...
+module.logging.aws_s3_bucket_server_side_encryption_configuration.trail: Creation complete after 2s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_s3_bucket_policy.trail: Creation complete after 1s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_cloudtrail.this: Creating...
+module.logging.aws_s3_bucket_versioning.trail: Creation complete after 2s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_cloudtrail.this: Creation complete after 2s [id=arn:aws:cloudtrail:ap-southeast-2:<ACCOUNT_ID>:trail/cloudsentinel-trail]
+module.logging.aws_s3_bucket_lifecycle_configuration.trail: Creation complete after 59s [id=cloudsentinel-trail-<ACCOUNT_ID>]
+
+Error: setting Lambda Function (cloudsentinel-detector) concurrency: operation error Lambda: PutFunctionConcurrency, https response error StatusCode: 400, RequestID: 91b81604-458b-4e47-b634-2259c5f58a85, InvalidParameterValueException: Specified ReservedConcurrentExecutions for function decreases account's UnreservedConcurrentExecution below its minimum value of [10].
+
+  with module.detection.aws_lambda_function.detector,
+  on ../../modules/detection/main.tf line 136, in resource "aws_lambda_function" "detector":
+ 136: resource "aws_lambda_function" "detector" {
+
+
+Error: setting Lambda Function (cloudsentinel-responder) concurrency: operation error Lambda: PutFunctionConcurrency, https response error StatusCode: 400, RequestID: 8f8ce570-f716-4f9a-b9c3-8081f9176280, InvalidParameterValueException: Specified ReservedConcurrentExecutions for function decreases account's UnreservedConcurrentExecution below its minimum value of [10].
+
+  with module.detection.aws_lambda_function.responder,
+  on ../../modules/detection/main.tf line 195, in resource "aws_lambda_function" "responder":
+ 195: resource "aws_lambda_function" "responder" {
+
+
+real	1m16.556s
+user	0m4.571s
+sys	0m0.703s

@@ -1,0 +1,136 @@
+# CloudSentinel live run, project region ap-southeast-2, 2026-12-05 (UTC). Identifiers redacted: <ACCOUNT_ID>, <ALERT_EMAIL>, <SESSION_ID>, key IDs, source IPs.
+# "Still creating/destroying" progress lines and "Refreshing state" lines removed; nothing else edited.
+# Command: ./scripts/teardown.sh run twice (09:30:37Z, then 09:31:02Z). First run failed with BucketNotEmpty; the trail bucket's 13 object versions were deleted by hand; second run: Destroy complete + tagging-API PASS.
+
+# (The ~1,400-line 'terraform destroy' plan listing was removed from this copy; only action/result lines are kept.)
+
+teardown start 2026-12-05T09:30:37Z
+== terraform destroy ==
+  - destroy
+  - resource "aws_budgets_budget" "cost_tripwire" {
+  - resource "aws_cloudwatch_event_rule" "root_usage" {
+  - resource "aws_cloudwatch_event_rule" "scoped_events" {
+  - resource "aws_cloudwatch_event_target" "root_usage_to_detector" {
+  - resource "aws_cloudwatch_event_target" "scoped_events_to_detector" {
+  - resource "aws_cloudwatch_log_group" "detector" {
+  - resource "aws_cloudwatch_log_group" "responder" {
+  - resource "aws_lambda_function" "detector" {
+  - resource "aws_lambda_function" "responder" {
+  - resource "aws_lambda_permission" "allow_eventbridge_root_usage" {
+  - resource "aws_lambda_permission" "allow_eventbridge_scoped_events" {
+  - resource "aws_sns_topic" "alerts" {
+  - resource "aws_sns_topic_subscription" "alert_email" {
+  - resource "aws_iam_role" "investigator" {
+  - resource "aws_iam_role" "lambda_detector_exec" {
+  - resource "aws_iam_role" "lambda_responder_exec" {
+  - resource "aws_iam_role_policy" "investigator_readonly" {
+  - resource "aws_iam_role_policy" "lambda_detector_exec" {
+  - resource "aws_iam_role_policy" "lambda_responder_exec" {
+  - resource "aws_iam_policy" "lab_weak_attached" {
+  - resource "aws_iam_policy" "lab_weak_boundary" {
+  - resource "aws_iam_user" "lab" {
+  - resource "aws_iam_user_policy_attachment" "lab_weak" {
+  - resource "aws_cloudtrail" "this" {
+  - resource "aws_s3_bucket" "trail" {
+  - resource "aws_s3_bucket_lifecycle_configuration" "trail" {
+  - resource "aws_s3_bucket_policy" "trail" {
+  - resource "aws_s3_bucket_public_access_block" "trail" {
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "trail" {
+  - resource "aws_s3_bucket_versioning" "trail" {
+Plan: 0 to add, 0 to change, 30 to destroy.
+  - aws_region              = "ap-southeast-2" -> null
+  - budget_name             = "cloudsentinel-monthly-tripwire" -> null
+  - detector_function_name  = "cloudsentinel-detector" -> null
+  - investigator_role_arn   = "arn:aws:iam::<ACCOUNT_ID>:role/cloudsentinel-investigator" -> null
+  - lab_user_arn            = "arn:aws:iam::<ACCOUNT_ID>:user/cloudsentinel-lab-user" -> null
+  - lab_user_name           = "cloudsentinel-lab-user" -> null
+  - lab_weak_boundary_arn   = "arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-boundary" -> null
+  - responder_function_name = "cloudsentinel-responder" -> null
+  - sns_topic_arn           = "arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts" -> null
+  - trail_arn               = "arn:aws:cloudtrail:ap-southeast-2:<ACCOUNT_ID>:trail/cloudsentinel-trail" -> null
+  - trail_bucket_name       = "cloudsentinel-trail-<ACCOUNT_ID>" -> null
+module.iam_lab_weak.aws_iam_user_policy_attachment.lab_weak: Destroying... [id=cloudsentinel-lab-user-20261205091549616300000001]
+module.logging.aws_cloudtrail.this: Destroying... [id=arn:aws:cloudtrail:ap-southeast-2:<ACCOUNT_ID>:trail/cloudsentinel-trail]
+module.detection.aws_cloudwatch_event_target.scoped_events_to_detector: Destroying... [id=cloudsentinel-scoped-events-cloudsentinel-detector]
+module.iam_hardened.aws_iam_role_policy.lambda_responder_exec: Destroying... [id=cloudsentinel-responder-exec:responder-exec-policy]
+module.logging.aws_s3_bucket_versioning.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_s3_bucket_lifecycle_configuration.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.detection.aws_cloudwatch_event_target.root_usage_to_detector: Destroying... [id=cloudsentinel-root-usage-cloudsentinel-detector]
+module.logging.aws_s3_bucket_server_side_encryption_configuration.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.detection.aws_sns_topic_subscription.alert_email: Destroying... [id=arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts:<SUBSCRIPTION_ID>]
+module.detection.aws_lambda_function.responder: Destroying... [id=cloudsentinel-responder]
+module.iam_lab_weak.aws_iam_user_policy_attachment.lab_weak: Destruction complete after 0s
+module.iam_hardened.aws_iam_role_policy.investigator_readonly: Destroying... [id=cloudsentinel-investigator:investigator-readonly]
+module.iam_hardened.aws_iam_role_policy.lambda_responder_exec: Destruction complete after 0s
+module.detection.aws_lambda_permission.allow_eventbridge_scoped_events: Destroying... [id=AllowEventBridgeScopedEvents]
+module.iam_hardened.aws_iam_role_policy.investigator_readonly: Destruction complete after 0s
+aws_budgets_budget.cost_tripwire: Destroying... [id=<ACCOUNT_ID>:cloudsentinel-monthly-tripwire]
+module.detection.aws_lambda_function.responder: Destruction complete after 1s
+module.detection.aws_cloudwatch_event_target.scoped_events_to_detector: Destruction complete after 1s
+module.iam_hardened.aws_iam_role_policy.lambda_detector_exec: Destroying... [id=cloudsentinel-detector-exec:detector-exec-policy]
+module.detection.aws_lambda_permission.allow_eventbridge_root_usage: Destroying... [id=AllowEventBridgeRootUsage]
+aws_budgets_budget.cost_tripwire: Destruction complete after 1s
+module.iam_lab_weak.aws_iam_policy.lab_weak_attached: Destroying... [id=arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-attached]
+module.detection.aws_cloudwatch_event_target.root_usage_to_detector: Destruction complete after 1s
+module.iam_hardened.aws_iam_role.investigator: Destroying... [id=cloudsentinel-investigator]
+module.logging.aws_cloudtrail.this: Destruction complete after 1s
+module.detection.aws_cloudwatch_log_group.responder: Destroying... [id=/aws/lambda/cloudsentinel-responder]
+module.iam_hardened.aws_iam_role_policy.lambda_detector_exec: Destruction complete after 0s
+module.iam_hardened.aws_iam_role.lambda_responder_exec: Destroying... [id=cloudsentinel-responder-exec]
+module.detection.aws_lambda_permission.allow_eventbridge_scoped_events: Destruction complete after 1s
+module.logging.aws_s3_bucket_policy.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_s3_bucket_versioning.trail: Destruction complete after 1s
+module.detection.aws_cloudwatch_event_rule.scoped_events: Destroying... [id=cloudsentinel-scoped-events]
+module.iam_lab_weak.aws_iam_policy.lab_weak_attached: Destruction complete after 0s
+module.iam_hardened.aws_iam_role.investigator: Destruction complete after 0s
+module.detection.aws_sns_topic_subscription.alert_email: Destruction complete after 1s
+module.iam_hardened.aws_iam_role.lambda_responder_exec: Destruction complete after 0s
+module.detection.aws_cloudwatch_event_rule.scoped_events: Destruction complete after 0s
+module.detection.aws_lambda_permission.allow_eventbridge_root_usage: Destruction complete after 0s
+module.logging.aws_s3_bucket_lifecycle_configuration.trail: Destruction complete after 1s
+module.detection.aws_cloudwatch_event_rule.root_usage: Destroying... [id=cloudsentinel-root-usage]
+module.detection.aws_lambda_function.detector: Destroying... [id=cloudsentinel-detector]
+module.detection.aws_cloudwatch_event_rule.root_usage: Destruction complete after 1s
+module.logging.aws_s3_bucket_policy.trail: Destruction complete after 1s
+module.logging.aws_s3_bucket_public_access_block.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.detection.aws_lambda_function.detector: Destruction complete after 1s
+module.iam_lab_weak.aws_iam_user.lab: Destroying... [id=cloudsentinel-lab-user]
+module.detection.aws_cloudwatch_log_group.detector: Destroying... [id=/aws/lambda/cloudsentinel-detector]
+module.iam_hardened.aws_iam_role.lambda_detector_exec: Destroying... [id=cloudsentinel-detector-exec]
+module.detection.aws_sns_topic.alerts: Destroying... [id=arn:aws:sns:ap-southeast-2:<ACCOUNT_ID>:cloudsentinel-alerts]
+module.detection.aws_cloudwatch_log_group.responder: Destruction complete after 1s
+module.iam_lab_weak.aws_iam_user.lab: Destruction complete after 0s
+module.iam_lab_weak.aws_iam_policy.lab_weak_boundary: Destroying... [id=arn:aws:iam::<ACCOUNT_ID>:policy/cloudsentinel-lab-weak-boundary]
+module.detection.aws_sns_topic.alerts: Destruction complete after 0s
+module.iam_hardened.aws_iam_role.lambda_detector_exec: Destruction complete after 0s
+module.logging.aws_s3_bucket_server_side_encryption_configuration.trail: Destruction complete after 2s
+module.detection.aws_cloudwatch_log_group.detector: Destruction complete after 0s
+module.iam_lab_weak.aws_iam_policy.lab_weak_boundary: Destruction complete after 0s
+module.logging.aws_s3_bucket_public_access_block.trail: Destruction complete after 0s
+module.logging.aws_s3_bucket.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+│ Error: deleting S3 Bucket (cloudsentinel-trail-<ACCOUNT_ID>): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: H6TFKC84030EKV54, HostID: <REDACTED>, api error BucketNotEmpty: The bucket you tried to delete is not empty. You must delete all versions in the bucket.
+exit=1
+teardown end 2026-12-05T09:30:52Z
+teardown retry start 2026-12-05T09:31:02Z
+== terraform destroy ==
+  - destroy
+  - resource "aws_s3_bucket" "trail" {
+Plan: 0 to add, 0 to change, 1 to destroy.
+  - aws_region              = "ap-southeast-2" -> null
+  - budget_name             = "cloudsentinel-monthly-tripwire" -> null
+  - detector_function_name  = "cloudsentinel-detector" -> null
+  - lab_user_name           = "cloudsentinel-lab-user" -> null
+  - responder_function_name = "cloudsentinel-responder" -> null
+  - trail_bucket_name       = "cloudsentinel-trail-<ACCOUNT_ID>" -> null
+module.logging.aws_s3_bucket.trail: Destroying... [id=cloudsentinel-trail-<ACCOUNT_ID>]
+module.logging.aws_s3_bucket.trail: Destruction complete after 1s
+Destroy complete! Resources: 1 destroyed.
+== Verifying no CloudSentinel-tagged resources remain (region: us-east-1) ==
+PASS — no resources tagged project=cloudsentinel found via Resource Groups Tagging API.
+CAVEATS on the check above — read before trusting a PASS:
+  - The Resource Groups Tagging API does not index every AWS resource type reliably in
+  - Manually check the S3 console for the trail bucket — it may need --force-destroy or a
+  - The AWS Budget (cloudsentinel-monthly-tripwire) IS included in this destroy since it's
+  - CloudWatch Log groups for both Lambdas are destroyed with everything else; if you want
+exit=0
+teardown retry end 2026-12-05T09:31:15Z

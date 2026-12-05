@@ -1,14 +1,11 @@
 # evidence/detection-alerts/
 
-**Status: empty — REQUIRES VERIFICATION.** Capture here once real SNS alert emails have been received.
+**Status: captured 2026-12-05** (one live run, `ap-southeast-2`) — `alert-emails-20261205T093200Z.txt` holds the subject list of all
+16 alert e-mails and verbatim bodies of four representative ones: a D-03 `AssumeRole` false positive, a D-02, the D-04
+alert and the `[CONTAINED]` notice (the pair that shows detection and response are two separate, observable events).
 
-For each of the five detections, save either a screenshot or a plain-text copy of the alert email
-(subject + body — see `Finding.to_sns_message()` / `to_sns_subject()` in
-`lambda/detectors/dispatcher/finding.py` for the exact format to expect). Suggested naming:
-`d0X-<rule_name>-<UTC timestamp>.png` or `.txt`.
+What is **not** here: real D-03 or D-04 alerts caused by a real IAM API call (they never fired in this Region —
+`RESULTS.md` finding 6), a D-01 alert, and screenshots. The D-04 pair came from a direct Lambda invoke with a synthetic event.
 
-For D-04 specifically, capture **both** emails: the original finding alert and the separate
-`[CloudSentinel][CONTAINED]` containment notice the responder publishes — the pair is the evidence that
-detection and automated response are two distinct, independently observable events, not one step.
-
-This is also where the filled-in `INCIDENT_RESPONSE.md` case study's alert references should point.
+When you capture more, `d0X-<rule_name>-<UTC timestamp>.txt` is the suggested naming; see `Finding.to_sns_message()` /
+`to_sns_subject()` in `lambda/detectors/dispatcher/finding.py` for the exact format.
