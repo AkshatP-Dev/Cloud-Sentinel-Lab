@@ -149,10 +149,22 @@ def check_module_sources(tf_path: Path):
             errors.append(f"{tf_path.relative_to(REPO_ROOT)}: module source does not exist: {rel} -> {target}")
 
 
+def _rglob(pattern: str):
+    """TF_ROOT.rglob(pattern), skipping anything inside a .terraform/ directory.
+
+    `terraform init` (step 2 of the Quickstart, and run by scripts/deploy.sh)
+    creates terraform/environments/lab/.terraform/ containing Terraform's own
+    bookkeeping files (e.g. modules/modules.json). Those are not this
+    project's source and are not IAM policy documents, so they must not be
+    validated as if they were.
+    """
+    return [p for p in TF_ROOT.rglob(pattern) if ".terraform" not in p.relative_to(TF_ROOT).parts]
+
+
 def main():
-    tf_files = sorted(TF_ROOT.rglob("*.tf"))
-    tpl_files = sorted(list(TF_ROOT.rglob("*.tpl")) + [
-        p for p in TF_ROOT.rglob("*.json") if ".tpl" not in p.suffixes
+    tf_files = sorted(_rglob("*.tf"))
+    tpl_files = sorted(_rglob("*.tpl") + [
+        p for p in _rglob("*.json") if ".tpl" not in p.suffixes
     ])
 
     print(f"Found {len(tf_files)} .tf files, {len(tpl_files)} policy JSON/.tpl files.\n")

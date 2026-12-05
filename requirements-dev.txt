@@ -3,7 +3,12 @@
 # runtime already provides (see terraform/modules/detection/main.tf's
 # comment on why archive_file zips source directly with no pip install
 # step).
+#
+# checkov is pinned to 3.3.15 — the version evidence/checkov/ was captured with (59 passed / 0 failed /
+# 23 skipped). With a loose `checkov>=3.2`, pip's resolver backtracked to 3.2.459 on Python 3.13, whose older
+# ruleset reports 56 passed; `checkov>=3.3.15` alone fails with "resolution too deep". This pin resolves
+# cleanly (boto3 1.35.49). Bump it deliberately and re-capture evidence/checkov/ when you do.
 boto3>=1.34
 moto[iam,sns]>=5.0
 pytest>=8.0
-checkov>=3.2
+checkov==3.3.15
