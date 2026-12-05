@@ -23,7 +23,8 @@ before saving it.
 ## Static analysis: Checkov
 
 `scripts/security_scan.sh` runs Checkov against the full `terraform/` tree. Current result (re-run
-2026-08-27, offline against the Terraform source only — no AWS credentials involved in a Checkov scan):
+2026-12-05 with Checkov 3.3.15, offline against the Terraform source only — no AWS credentials involved in a
+Checkov scan; identical to the 2026-08-27 run, and to the latest release 3.4.14 at the time):
 
 ```
 Passed checks: 59, Failed checks: 0, Skipped checks: 23
@@ -102,11 +103,18 @@ Deliberately out of scope for this build, listed here rather than left implicit:
   `IAM_DESIGN.md` §5 for the specific ambiguity and the defensive dual-spelling mitigation.
 - **The boundary constrains only the services it explicitly names.** It is not an account-wide guardrail
   — see `IAM_DESIGN.md` §6 for the explicit non-goals.
-- **`terraform fmt`/`validate`/`plan`/`apply` and every `tests/live/` test have not been run** in this
-  build environment — no `terraform` binary and no AWS credentials are available in the sandbox this
-  project was built in. These are marked **REQUIRES VERIFICATION** throughout this repository (see
+- **`terraform plan`/`apply` and every `tests/live/` test have not been run** — there is no AWS account
+  behind this repository's test runs. (`terraform fmt`, `init` and `validate` were run on 2026-12-05 and
+  pass; see `RESULTS.md`.) These are marked **REQUIRES VERIFICATION** throughout this repository (see
   `TESTING.md` and `RESULTS.md`) and must be run against a real deployment before any claim about live
   behavior is treated as confirmed.
+- **D-02 and D-05 overlap, and D-02 is not scoped to the trail bucket.** Every event name D-05 matches is
+  also in D-02's set, and `rules/logging_tamper.py` does not check which bucket was touched. So any ACL,
+  policy or public-access-block change on *any* bucket raises a CRITICAL D-02 ("possible audit-logging
+  tamper") alongside the HIGH D-05 — `scripts/simulate_events.sh d05` should therefore produce three emails
+  (D-02 + D-05 for `PutBucketAcl`, D-02 again for the cleanup `DeleteBucket`). Found by
+  running the rules against synthetic events (`RESULTS.md`, finding 4). A v2 would scope D-02's S3 events to
+  the trail bucket (e.g. a `TRAIL_BUCKET_NAME` env var on the detector).
 
 ## Reporting
 

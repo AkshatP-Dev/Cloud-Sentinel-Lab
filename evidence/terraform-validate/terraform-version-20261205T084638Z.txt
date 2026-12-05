@@ -1,0 +1,4 @@
+# Captured 2026-12-05T08:46:38Z in a cloud sandbox (Linux amd64), no AWS credentials present
+Terraform v1.17.3
+on linux_amd64
+

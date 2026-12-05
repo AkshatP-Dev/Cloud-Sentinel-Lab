@@ -1,10 +1,19 @@
 # evidence/test-output/
 
 **Status: partially available — see below.** This folder is for saved `pytest` output, particularly
-`tests/live/` runs that could not happen in this project's build environment.
+`tests/live/` runs that could not happen without a real AWS deployment.
 
-What's already true and doesn't need to wait for a deployment (reproduce and save here if you want a
-timestamped record of your own run — not required, since `TESTING.md` already states these results):
+Captured 2026-12-05 (`20261205T084638Z`), Python 3.13.18, no AWS credentials:
+
+| File | What it is |
+|---|---|
+| `unit-offline-20261205T084638Z.txt` | `pytest tests/unit tests/offline -v` — 49 passed |
+| `full-suite-live-skipped-20261205T084638Z.txt` | `pytest -v -rs` — 49 passed, **29 skipped** (every `tests/live` test, with its skip reason), 0 failed |
+| `local-simulation-20261205T084638Z.txt` | `python3 scripts/dev/local_simulation.py` — real detector/responder code against **moto** (in-memory fake AWS), 17/17 scenario checks. **Not a live AWS run**; its header says exactly what it can and cannot prove. |
+
+The only edit to the two `pytest` captures: the sandbox's absolute paths were replaced with `<venv>` and `/repo`.
+
+To reproduce your own timestamped record:
 
 ```bash
 pytest tests/unit tests/offline -v > evidence/test-output/unit-offline-$(date -u +%Y%m%dT%H%M%SZ).txt 2>&1

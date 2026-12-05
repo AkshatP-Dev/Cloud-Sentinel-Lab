@@ -1,0 +1,36 @@
+- Fetching hashicorp/aws 5.100.0 for linux_amd64...
+- Retrieved hashicorp/aws 5.100.0 for linux_amd64 (signed by HashiCorp)
+- Fetching hashicorp/archive 2.8.1 for linux_amd64...
+- Retrieved hashicorp/archive 2.8.1 for linux_amd64 (signed by HashiCorp)
+- Fetching hashicorp/archive 2.8.1 for linux_arm64...
+- Retrieved hashicorp/archive 2.8.1 for linux_arm64 (signed by HashiCorp)
+- Fetching hashicorp/aws 5.100.0 for linux_arm64...
+- Retrieved hashicorp/aws 5.100.0 for linux_arm64 (signed by HashiCorp)
+- Fetching hashicorp/archive 2.8.1 for darwin_amd64...
+- Retrieved hashicorp/archive 2.8.1 for darwin_amd64 (signed by HashiCorp)
+- Fetching hashicorp/aws 5.100.0 for darwin_amd64...
+- Retrieved hashicorp/aws 5.100.0 for darwin_amd64 (signed by HashiCorp)
+- Fetching hashicorp/aws 5.100.0 for darwin_arm64...
+- Retrieved hashicorp/aws 5.100.0 for darwin_arm64 (signed by HashiCorp)
+- Fetching hashicorp/archive 2.8.1 for darwin_arm64...
+- Retrieved hashicorp/archive 2.8.1 for darwin_arm64 (signed by HashiCorp)
+- Fetching hashicorp/aws 5.100.0 for windows_amd64...
+- Retrieved hashicorp/aws 5.100.0 for windows_amd64 (signed by HashiCorp)
+- Fetching hashicorp/archive 2.8.1 for windows_amd64...
+- Retrieved hashicorp/archive 2.8.1 for windows_amd64 (signed by HashiCorp)
+- Obtained hashicorp/aws checksums for linux_amd64; All checksums for this platform were already tracked in the lock file
+- Obtained hashicorp/aws checksums for linux_arm64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/aws checksums for darwin_amd64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/aws checksums for darwin_arm64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/aws checksums for windows_amd64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/archive checksums for darwin_arm64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/archive checksums for windows_amd64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/archive checksums for linux_amd64; All checksums for this platform were already tracked in the lock file
+- Obtained hashicorp/archive checksums for linux_arm64; Additional checksums for this platform are now tracked in the lock file
+- Obtained hashicorp/archive checksums for darwin_amd64; Additional checksums for this platform are now tracked in the lock file
+
+Success! Terraform has updated the lock file.
+
+Review the changes in .terraform.lock.hcl and then commit to your
+version control system to retain the new checksums.
+

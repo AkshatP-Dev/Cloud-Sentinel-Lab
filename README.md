@@ -6,18 +6,23 @@ identity, and — for the one detection where automated action is actually appro
 contains the incident by deactivating the exposed credential. Every other finding is alert-only.
 
 **Build status:** infrastructure, application code, and the full offline test/verification suite are
-complete and passing (see below). This has **not yet been deployed to real AWS** from this build
-environment — no `terraform` binary or AWS credentials were available here. `RESULTS.md` is the live
-tracker for what's been verified against an actual deployment; until it's filled in, treat any claim
-about real AWS behavior as **requires verification**, not confirmed.
+complete and passing (see below) — re-verified 2026-12-05, now including `terraform fmt`, `init` and
+`validate`. This has **not yet been deployed to real AWS**: no AWS account was available to the sessions
+that built and verified it. `RESULTS.md` is the live tracker for what's been verified; until its deployment
+sections are filled in, treat any claim about real AWS behavior as **requires verification**, not confirmed.
 
 ```
-Unit tests:          36 passed, 0 failed
-Offline tests:       13 passed, 0 failed
-Checkov:             59 passed, 0 failed, 23 skipped (all documented — see SECURITY.md)
+Unit tests:           36 passed, 0 failed
+Offline tests:        13 passed, 0 failed
+Checkov:              59 passed, 0 failed, 23 skipped (all documented — see SECURITY.md)
 Structural validator: PASS
-Live AWS tests:      REQUIRES VERIFICATION — see RESULTS.md
+terraform fmt/validate: PASS (Terraform 1.17.3, AWS provider 5.100.0)
+Local simulation:     17/17 scenario checks (moto — not live AWS)
+Live AWS tests:       REQUIRES VERIFICATION — 29 skipped, see RESULTS.md
 ```
+
+No AWS account? `python3 scripts/dev/local_simulation.py` (or `make demo-local`) runs the real detector and
+responder code end to end against an in-memory fake AWS and prints every alert it would send.
 
 ## Architecture
 
@@ -84,7 +89,7 @@ Full prerequisites, exact commands, and what to expect at each step:
 | `DETECTIONS.md` | Index of all five detections and the EventBridge-rule architecture behind them |
 | `INCIDENT_RESPONSE.md` | Triage runbook + a fill-in-after-you-run-it D-04 case study |
 | `TESTING.md` | Full test-suite map, exact commands, and an honest account of what has/hasn't been run |
-| `RESULTS.md` | Template for real, filled-in-after-deployment verification evidence |
+| `RESULTS.md` | What has actually been verified (offline, Terraform, local simulation) and the `[FILL IN]` fields a real deployment will complete |
 | `SECURITY.md` | Checkov findings (every skip documented and reasoned), known limitations, secrets handling |
 | `COST.md` | Cost architecture, estimated monthly cost, budget tripwire mechanics |
 

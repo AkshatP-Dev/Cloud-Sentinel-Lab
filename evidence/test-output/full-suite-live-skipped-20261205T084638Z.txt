@@ -1,0 +1,115 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0 -- <venv>/bin/python3
+rootdir: /repo
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.9
+collecting ... collected 78 items
+
+tests/live/test_live_detection_flow.py::test_access_key_creation_is_detected_and_contained SKIPPED [  1%]
+tests/live/test_live_logging_config.py::test_trail_is_multi_region_and_validated SKIPPED [  2%]
+tests/live/test_live_logging_config.py::test_trail_is_actively_logging SKIPPED [  3%]
+tests/live/test_live_logging_config.py::test_trail_bucket_blocks_all_public_access SKIPPED [  5%]
+tests/live/test_live_logging_config.py::test_trail_bucket_versioning_enabled SKIPPED [  6%]
+tests/live/test_live_logging_config.py::test_trail_bucket_encrypted SKIPPED [  7%]
+tests/live/test_live_logging_config.py::test_trail_bucket_policy_grants_only_cloudtrail_service_principal SKIPPED [  8%]
+tests/live/test_permission_boundary_simulation.py::TestCreationTimeScoping::test_create_user_in_lab_prefix_with_tag_is_allowed SKIPPED [ 10%]
+tests/live/test_permission_boundary_simulation.py::TestCreationTimeScoping::test_create_user_outside_lab_prefix_is_not_allowed SKIPPED [ 11%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_matching_boundary_is_allowed SKIPPED [ 12%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_no_boundary_specified_is_not_allowed SKIPPED [ 14%]
+tests/live/test_permission_boundary_simulation.py::TestCreateUserRequiresPermissionsBoundary::test_create_user_with_wrong_boundary_is_not_allowed SKIPPED [ 15%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[iam:PassRole] SKIPPED [ 16%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRole] SKIPPED [ 17%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRoleWithSAML] SKIPPED [ 19%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_escalation_primitive_is_explicit_deny[sts:AssumeRoleWithWebIdentity] SKIPPED [ 20%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:PutUserPermissionsBoundary] SKIPPED [ 21%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:DeleteUserPermissionsBoundary] SKIPPED [ 23%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:PutRolePermissionsBoundary] SKIPPED [ 24%]
+tests/live/test_permission_boundary_simulation.py::TestPrivilegeEscalationPrimitivesAreDenied::test_boundary_self_removal_is_explicit_deny[iam:DeleteRolePermissionsBoundary] SKIPPED [ 25%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:StopLogging] SKIPPED [ 26%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:DeleteTrail] SKIPPED [ 28%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_cloudtrail_tamper_is_explicit_deny[cloudtrail:UpdateTrail] SKIPPED [ 29%]
+tests/live/test_permission_boundary_simulation.py::TestAuditLoggingProtections::test_trail_bucket_policy_change_is_explicit_deny SKIPPED [ 30%]
+tests/live/test_permission_boundary_simulation.py::TestRegionLock::test_action_outside_approved_region_is_explicit_deny SKIPPED [ 32%]
+tests/live/test_permission_boundary_simulation.py::TestRegionLock::test_ec2_in_approved_region_is_still_not_allowed SKIPPED [ 33%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[cloudtrail:LookupEvents] SKIPPED [ 34%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[sts:GetCallerIdentity] SKIPPED [ 35%]
+tests/live/test_permission_boundary_simulation.py::TestReadOnlyDemonstrationAccessWorks::test_readonly_action_is_allowed[iam:ListUsers] SKIPPED [ 37%]
+tests/offline/test_checkov_scan.py::test_checkov_detects_the_known_bad_fixture PASSED [ 38%]
+tests/offline/test_checkov_scan.py::test_checkov_runs_against_real_terraform_tree PASSED [ 39%]
+tests/offline/test_iam_policy_documents.py::test_boundary_denies_every_required_action PASSED [ 41%]
+tests/offline/test_iam_policy_documents.py::test_boundary_does_not_rely_on_resourcetag_for_creation_actions PASSED [ 42%]
+tests/offline/test_iam_policy_documents.py::test_boundary_creation_allow_uses_arn_prefix_not_wildcard_resource PASSED [ 43%]
+tests/offline/test_iam_policy_documents.py::test_boundary_has_no_bare_allow_star_star PASSED [ 44%]
+tests/offline/test_iam_policy_documents.py::test_create_user_requires_matching_permissions_boundary PASSED [ 46%]
+tests/offline/test_iam_policy_documents.py::test_create_user_statement_is_not_combined_with_other_actions PASSED [ 47%]
+tests/offline/test_iam_policy_documents.py::test_lab_weak_attached_policy_is_intentionally_broad PASSED [ 48%]
+tests/offline/test_iam_policy_documents.py::test_responder_exec_policy_never_uses_wildcard_resource_for_key_actions PASSED [ 50%]
+tests/offline/test_lambda_env_wiring.py::test_every_env_var_the_handler_reads_is_wired_in_terraform[detectors/dispatcher/handler.py-detector-detector Lambda] PASSED [ 51%]
+tests/offline/test_lambda_env_wiring.py::test_every_env_var_the_handler_reads_is_wired_in_terraform[responders/quarantine/handler.py-responder-responder Lambda] PASSED [ 52%]
+tests/offline/test_terraform_validate.py::test_terraform_structural_validation PASSED [ 53%]
+tests/unit/dispatcher/test_detection_rules.py::TestRootUsage::test_matches_any_action_by_root PASSED [ 55%]
+tests/unit/dispatcher/test_detection_rules.py::TestRootUsage::test_ignores_non_root PASSED [ 56%]
+tests/unit/dispatcher/test_detection_rules.py::TestRootUsage::test_still_matches_on_error PASSED [ 57%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_matches_tamper_events[StopLogging] PASSED [ 58%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_matches_tamper_events[DeleteTrail] PASSED [ 60%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_matches_tamper_events[PutBucketPolicy] PASSED [ 61%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_matches_tamper_events[PutPublicAccessBlock] PASSED [ 62%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_matches_tamper_events[DeleteBucketPublicAccessBlock] PASSED [ 64%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_ignores_unrelated_event PASSED [ 65%]
+tests/unit/dispatcher/test_detection_rules.py::TestLoggingTamper::test_skips_errored_call PASSED [ 66%]
+tests/unit/dispatcher/test_detection_rules.py::TestPrivilegeEscalation::test_ordinary_escalation_action_is_high PASSED [ 67%]
+tests/unit/dispatcher/test_detection_rules.py::TestPrivilegeEscalation::test_boundary_action_is_critical PASSED [ 69%]
+tests/unit/dispatcher/test_detection_rules.py::TestPrivilegeEscalation::test_ignores_unrelated_event PASSED [ 70%]
+tests/unit/dispatcher/test_detection_rules.py::TestPrivilegeEscalation::test_skips_errored_call PASSED [ 71%]
+tests/unit/dispatcher/test_detection_rules.py::TestAccessKeyCreated::test_create_access_key_extracts_target_user_and_key_id PASSED [ 73%]
+tests/unit/dispatcher/test_detection_rules.py::TestAccessKeyCreated::test_update_access_key_activation_matches PASSED [ 74%]
+tests/unit/dispatcher/test_detection_rules.py::TestAccessKeyCreated::test_update_access_key_deactivation_does_not_match PASSED [ 75%]
+tests/unit/dispatcher/test_detection_rules.py::TestAccessKeyCreated::test_ignores_unrelated_event PASSED [ 76%]
+tests/unit/dispatcher/test_detection_rules.py::TestBucketExposure::test_matches_and_extracts_bucket_name PASSED [ 78%]
+tests/unit/dispatcher/test_detection_rules.py::TestBucketExposure::test_ignores_unrelated_event PASSED [ 79%]
+tests/unit/dispatcher/test_detection_rules.py::TestBucketExposure::test_skips_errored_call PASSED [ 80%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherRouting::test_unmatched_event_produces_nothing PASSED [ 82%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherRouting::test_event_matching_two_rules_produces_both PASSED [ 83%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherRouting::test_a_raising_rule_does_not_crash_the_others PASSED [ 84%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherSnsPublishing::test_publishes_finding_to_real_fake_sns_topic PASSED [ 85%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherResponderGating::test_lab_user_access_key_invokes_responder PASSED [ 87%]
+tests/unit/dispatcher/test_detection_rules.py::TestDispatcherResponderGating::test_non_lab_user_access_key_does_not_invoke_responder PASSED [ 88%]
+tests/unit/responder/test_responder.py::TestSafetyGate::test_refuses_when_target_does_not_match_lab_user PASSED [ 89%]
+tests/unit/responder/test_responder.py::TestSafetyGate::test_refuses_when_lab_user_arn_is_unset PASSED [ 91%]
+tests/unit/responder/test_responder.py::TestSafetyGate::test_refuses_empty_target PASSED [ 92%]
+tests/unit/responder/test_responder.py::TestContainment::test_deactivates_the_specific_requested_key PASSED [ 93%]
+tests/unit/responder/test_responder.py::TestContainment::test_falls_back_to_all_active_keys_when_requested_key_id_is_stale PASSED [ 94%]
+tests/unit/responder/test_responder.py::TestContainment::test_deactivates_multiple_active_keys PASSED [ 96%]
+tests/unit/responder/test_responder.py::TestContainment::test_noop_when_no_active_keys PASSED [ 97%]
+tests/unit/responder/test_responder.py::TestContainment::test_already_inactive_key_is_left_alone_and_reported_as_noop PASSED [ 98%]
+tests/unit/responder/test_responder.py::TestContainmentNotice::test_publishes_sns_notice_after_containment PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/unit/dispatcher/test_detection_rules.py: 6 warnings
+tests/unit/responder/test_responder.py: 36 warnings
+  <venv>/lib/python3.13/site-packages/botocore/auth.py:424: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime_now = datetime.datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/live/test_live_detection_flow.py:59: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:29: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:38: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:43: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:53: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:58: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_live_logging_config.py:65: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:71: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:87: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:114: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:137: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:153: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [4] tests/live/test_permission_boundary_simulation.py:178: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [4] tests/live/test_permission_boundary_simulation.py:185: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [3] tests/live/test_permission_boundary_simulation.py:195: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:200: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:207: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [1] tests/live/test_permission_boundary_simulation.py:218: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+SKIPPED [3] tests/live/test_permission_boundary_simulation.py:243: No Terraform outputs available (not deployed, terraform not installed, or CLOUDSENTINEL_SKIP_LIVE=1) — tests/live/ requires a completed `terraform apply` in terraform/environments/lab.
+================= 49 passed, 29 skipped, 42 warnings in 9.13s ==================

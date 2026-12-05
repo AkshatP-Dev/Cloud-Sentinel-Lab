@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.2.2] — 2026-12-05 — First run with Terraform available; reproducibility fixes
+
+No behavior change to the detectors, responder, or Terraform. Verification, tooling and docs only.
+
+**Fixed**
+- `scripts/dev/validate_tf_structure.py` now skips `.terraform/` directories. Previously, once `terraform init`
+  had run, it parsed `.terraform/modules/modules.json` as an IAM policy and failed
+  (`unexpected top-level policy key(s): {'Modules'}`), turning `pytest` / `make test` red right after the first
+  `./scripts/deploy.sh`.
+- `requirements-dev.txt` pins `checkov==3.3.15`. An unpinned `checkov>=3.2` resolved to 3.2.459 (56 passed)
+  instead of the documented 59.
+- `scripts/*.sh` committed with the executable bit (`git update-index --chmod=+x`); they were `100644`, so
+  `./scripts/…` and the `make deploy|scan|simulate|teardown` targets failed with *Permission denied*.
+- `TESTING.md` said 26 live tests; there are 29 (since 0.2.0).
+
+**Added**
+- `terraform/environments/lab/.terraform.lock.hcl` (aws 5.100.0, archive 2.8.1; hashes for linux/macOS/windows,
+  amd64/arm64) — `.gitignore` already intended this file to be tracked.
+- `scripts/dev/local_simulation.py` + `make demo-local`: runs the real detector and responder against moto with
+  synthetic events (17 scenario checks). Not a substitute for the live tests.
+- Evidence: `evidence/terraform-validate/*`, `evidence/test-output/*`, a fresh `evidence/checkov/` capture.
+- `SECURITY.md` / `detections/D-05-bucket-exposure.md`: documented the D-02/D-05 overlap (every D-05 event also
+  fires D-02, which is not scoped to the trail bucket).
+
+**Verified (first time)**
+- `terraform fmt -check`, `init`, `validate` with Terraform 1.17.3 — all pass. `plan`/`apply`/`tests/live`
+  still require a real AWS account. Details in `RESULTS.md`.
+
 ## [0.2.1] — 2026-10-12 — Boundary can no longer rewrite itself
 
 **Fixed**

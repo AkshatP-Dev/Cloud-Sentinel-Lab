@@ -45,7 +45,17 @@ python3 scripts/dev/validate_tf_structure.py
 ```
 
 `Makefile` wraps these as `make test`, `make test-unit`, `make test-offline`, `make test-live`,
-`make scan`.
+`make scan`, and `make demo-local`.
+
+```bash
+# Run the real detector + responder code end to end against moto (in-memory fake AWS).
+# No AWS account, no Docker, no Terraform needed. NOT a substitute for the live tests.
+python3 scripts/dev/local_simulation.py
+```
+
+> The shell scripts must have their executable bit set in git (`git ls-files -s scripts/` should show
+> `100755`). If you ever see `Permission denied` on `./scripts/…`, run
+> `git update-index --chmod=+x scripts/*.sh` and commit — see `CHANGELOG.md` 0.2.2.
 
 ## Results — confirmed in this build environment
 
@@ -64,6 +74,28 @@ This build environment has no `terraform` binary and no AWS credentials — it w
 
 Tool versions this was run with: Python 3.11.15, pytest 9.1.1, boto3 1.35.49, moto 5.2.3, checkov 3.3.15.
 
+### Re-verified 2026-12-05 (different machine, Python 3.13, and with Terraform available)
+
+Same commands, same counts, so the original results reproduce. This pass also ran what the original build
+sandbox could not:
+
+| Check | Result |
+|---|---|
+| `pytest tests/unit tests/offline` | **49 passed** (36 + 13) |
+| `pytest` (full) | **49 passed, 29 skipped, 0 failed** (78 collected) |
+| `terraform fmt -check -recursive terraform/` | **clean** (exit 0, no diff) |
+| `terraform init` | OK — `hashicorp/aws` v5.100.0, `hashicorp/archive` v2.8.1 |
+| `terraform validate` | **"Success! The configuration is valid."** (Terraform v1.17.3) |
+| `./scripts/security_scan.sh` | Checkov **59 passed, 0 failed, 23 skipped**; fmt + validate OK |
+| `python3 scripts/dev/local_simulation.py` | **17 / 17** scenario checks (moto — *not* live AWS) |
+
+Evidence files: `evidence/terraform-validate/`, `evidence/test-output/`, `evidence/checkov/`. Per-step
+detail and four findings from this pass (a validator bug that broke `pytest` after `terraform init`,
+non-executable scripts, an unpinned Checkov, and the D-02/D-05 overlap): `RESULTS.md`.
+
+Checkov count depends on the Checkov version: 3.3.15 and 3.4.14 both give 59 passed; an older 3.2.459 gives 56.
+`requirements-dev.txt` now pins `checkov==3.3.15` for that reason.
+
 ## A bug this caught
 
 `test_lambda_env_wiring.py` is not a hypothetical safeguard — it caught a real bug during this build.
@@ -80,26 +112,24 @@ and fixed before any deployment; `test_lambda_env_wiring.py` now guards against 
 regression recurring. See `terraform/modules/detection/main.tf`'s comment on the detector's `LAB_USER_ARN`
 environment entry for the fix itself.
 
-## Explicitly NOT run here — requires verification after a real deployment
+## Explicitly NOT run — requires verification after a real deployment
 
-Being direct about this rather than implying otherwise: this build sandbox has no `terraform` binary
-installed (its network egress allowlist blocks both `registry.terraform.io` and
-`releases.hashicorp.com`, so it couldn't be downloaded) and no AWS credentials configured, so none of the
-following have been run, and nothing in this repository should be read as claiming they have:
+Being direct about this rather than implying otherwise. As of 2026-12-05 `terraform fmt -check`,
+`terraform init` and `terraform validate` **have** been run (see the re-verification table above and
+`evidence/terraform-validate/`). Still not run, because there is no AWS account behind this repository's
+test runs, and nothing here should be read as claiming otherwise:
 
-- `terraform fmt -check`, `terraform validate`, `terraform plan`, `terraform apply` — untested here.
-  `scripts/dev/validate_tf_structure.py` (above) covers a meaningful but different surface: it checks
-  file-wiring and JSON/grammar correctness by parsing the `.tf`/`.tpl`/`.json` source directly, without a
-  Terraform installation. It is not a substitute for `terraform validate`, which understands the actual
-  provider schema (attribute names, types, required arguments) that the custom validator does not model.
-- Every test in `tests/live/` — all 26 are collected and correctly skip (not fail) with no deployment
+- `terraform plan` and `terraform apply`. (`scripts/dev/validate_tf_structure.py` covers a different surface
+  from `terraform validate`: file wiring and JSON/grammar correctness, parsed straight from source. It never
+  modeled the provider schema; `terraform validate` does, and now passes.)
+- Every test in `tests/live/` — all 29 are collected and correctly skip (not fail) with no deployment
   present, but none have actually executed their assertions against real AWS.
 - Anything about real-world Lambda cold-start behavior, actual CloudTrail-to-EventBridge delivery
   latency, or real SNS email delivery.
 
 The exact command sequence to run all of the above for real, with expected results to compare against,
 lives in this repo: `README.md`'s Quickstart plus this file's own Commands section above cover the
-sequence itself; `RESULTS.md` is the template where actual results get recorded once a real deployment
-exists. (The original author also received a one-time deployment/verification checklist as a chat
+sequence itself; `RESULTS.md` records what has actually been verified so far and keeps `[FILL IN]` fields
+for what a real deployment will add. (The original author also received a one-time deployment/verification checklist as a chat
 deliverable outside this repo — that was a personal handoff artifact for the first deployment, not a
 tracked project file, so don't expect to find it here.)

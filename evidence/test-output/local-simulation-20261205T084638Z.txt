@@ -1,0 +1,234 @@
+CloudSentinel — LOCAL SIMULATION (moto, in-memory fake AWS). NOT a live AWS run.
+Captured:   2026-12-05T08:48:41Z
+Command:    python3 scripts/dev/local_simulation.py
+Versions:   Python 3.13.18, boto3 1.35.49, moto 5.2.6
+Real code:  lambda/detectors/dispatcher/ (all 5 rules + handler) and lambda/responders/quarantine/handler.py
+Fake bits:  IAM / SNS / SQS = moto; the dispatcher's async Lambda Invoke is shimmed to call the
+            responder handler in-process (moto's Lambda needs Docker). Events are synthetic
+            (account 111111111111, IPs from RFC 5737 203.0.113.0/24).
+Proves:     rule matching, severity, SNS subject/body format, responder gating, and a real (fake)
+            IAM key state change Active -> Inactive.
+Cannot prove: CloudTrail->EventBridge delivery, real Lambda runtime, real email delivery, real
+            IAM propagation, or any timing. See RESULTS.md for what still needs a real deployment.
+------------------------------------------------------------------------------
+
+==============================================================================
+A. DETECTIONS (one synthetic event per rule) + negative controls
+==============================================================================
+
+--- D-01 root account usage (successful DescribeInstances)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-01']}   expected rule_ids=['D-01']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-01: Root account performed DescribeInstances.
+    | [CloudSentinel] CRITICAL — D-01 root_usage
+    | 
+    | Root account performed DescribeInstances.
+    | 
+    | Event:     DescribeInstances
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:root
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d01
+
+--- D-01 root account FAILED console sign-in (D-01 must NOT skip errors)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-01']}   expected rule_ids=['D-01']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-01: Root account FAILED performed ConsoleLogin.
+    | [CloudSentinel] CRITICAL — D-01 root_usage
+    | 
+    | Root account FAILED performed ConsoleLogin.
+    | 
+    | Event:     ConsoleLogin
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:root
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d01-fail
+
+--- D-02 audit-logging tamper (StopLogging)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-02']}   expected rule_ids=['D-02']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-02: Possible audit-logging tamper: StopLogging.
+    | [CloudSentinel] CRITICAL — D-02 logging_tamper
+    | 
+    | Possible audit-logging tamper: StopLogging.
+    | 
+    | Event:     StopLogging
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d02
+
+--- D-03 privilege escalation primitive (AttachUserPolicy)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-03']}   expected rule_ids=['D-03']   -> OK
+    SNS subject       : [CloudSentinel][HIGH] D-03: Privilege-escalation-capable action: AttachUserPolicy.
+    | [CloudSentinel] HIGH — D-03 privilege_escalation
+    | 
+    | Privilege-escalation-capable action: AttachUserPolicy.
+    | 
+    | Event:     AttachUserPolicy
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d03
+
+--- D-03 boundary tamper (PutUserPermissionsBoundary -> escalates to CRITICAL)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-03']}   expected rule_ids=['D-03']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-03: Privilege-escalation-capable action: PutUserPermissionsBoundary.
+    | [CloudSentinel] CRITICAL — D-03 privilege_escalation
+    | 
+    | Privilege-escalation-capable action: PutUserPermissionsBoundary.
+    | 
+    | Event:     PutUserPermissionsBoundary
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d03-boundary
+
+--- D-05 bucket exposure (PutBucketAcl on a throwaway, non-trail bucket) -> D-02 AND D-05
+    dispatcher result : {'findings_count': 2, 'rule_ids': ['D-02', 'D-05']}   expected rule_ids=['D-02', 'D-05']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-02: Possible audit-logging tamper: PutBucketAcl.
+    | [CloudSentinel] CRITICAL — D-02 logging_tamper
+    | 
+    | Possible audit-logging tamper: PutBucketAcl.
+    | 
+    | Event:     PutBucketAcl
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d05
+    SNS subject       : [CloudSentinel][HIGH] D-05: PutBucketAcl on bucket example-bucket — verify it did not become public.
+    | [CloudSentinel] HIGH — D-05 bucket_exposure
+    | 
+    | PutBucketAcl on bucket example-bucket — verify it did not become public.
+    | 
+    | Event:     PutBucketAcl
+    | Affected:  example-bucket
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d05
+
+--- D-02 + D-05 on the trail bucket itself (PutBucketPolicy) -> both, as designed
+    dispatcher result : {'findings_count': 2, 'rule_ids': ['D-02', 'D-05']}   expected rule_ids=['D-02', 'D-05']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-02: Possible audit-logging tamper: PutBucketPolicy.
+    | [CloudSentinel] CRITICAL — D-02 logging_tamper
+    | 
+    | Possible audit-logging tamper: PutBucketPolicy.
+    | 
+    | Event:     PutBucketPolicy
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-overlap
+    SNS subject       : [CloudSentinel][HIGH] D-05: PutBucketPolicy on bucket example-trail-bucket — verify it did not becom
+    | [CloudSentinel] HIGH — D-05 bucket_exposure
+    | 
+    | PutBucketPolicy on bucket example-trail-bucket — verify it did not become public.
+    | 
+    | Event:     PutBucketPolicy
+    | Affected:  example-trail-bucket
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-overlap
+
+--- D-02 only: PutBucketVersioning (in D-02's set, not D-05's)
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-02']}   expected rule_ids=['D-02']   -> OK
+    SNS subject       : [CloudSentinel][CRITICAL] D-02: Possible audit-logging tamper: PutBucketVersioning.
+    | [CloudSentinel] CRITICAL — D-02 logging_tamper
+    | 
+    | Possible audit-logging tamper: PutBucketVersioning.
+    | 
+    | Event:     PutBucketVersioning
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d02-only
+
+  -- negative controls (expect NO finding, NO alert) --
+
+--- benign read by IAM user (DescribeInstances)
+    dispatcher result : {'findings_count': 0, 'rule_ids': []}   expected rule_ids=[]   -> OK
+
+--- D-02 event that FAILED (errorCode present) -> ignored
+    dispatcher result : {'findings_count': 0, 'rule_ids': []}   expected rule_ids=[]   -> OK
+
+--- UpdateAccessKey -> Inactive (the responder's own action must NOT re-trigger D-04)
+    dispatcher result : {'findings_count': 0, 'rule_ids': []}   expected rule_ids=[]   -> OK
+
+==============================================================================
+B. D-04 END-TO-END: lab user key created -> detector -> responder -> key deactivated
+==============================================================================
+BEFORE iam:ListAccessKeys: [('AKIARZPUZDIKLSANCCVA', 'Active')]
+
+--- D-04 CreateAccessKey on the LAB user
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-04']}   expected rule_ids=['D-04']   -> OK
+    SNS subject       : [CloudSentinel][HIGH] D-04: CreateAccessKey for IAM user cloudsentinel-lab-user.
+    | [CloudSentinel] HIGH — D-04 access_key_created
+    | 
+    | CreateAccessKey for IAM user cloudsentinel-lab-user.
+    | 
+    | Event:     CreateAccessKey
+    | Affected:  cloudsentinel-lab-user
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d04-lab
+    SNS subject       : [CloudSentinel][CONTAINED] Lab access key deactivated
+    | [CloudSentinel] CONTAINED — responder took action
+    | 
+    | User: cloudsentinel-lab-user
+    | Deactivated key(s): AKIARZPUZDIKLSANCCVA
+    | Triggering finding: CreateAccessKey for IAM user cloudsentinel-lab-user.
+    | 
+    | This is a REVERSIBLE containment action. If this was a benign test, reactivate with: aws iam update-access-key --user-name cloudsentinel-lab-user --access-key-id <key-id> --status Active
+    responder invoked : [('cloudsentinel-responder', 'Event'), ('responder-result', {'action': 'contained', 'user': 'cloudsentinel-lab-user', 'deactivated_key_ids': ['AKIARZPUZDIKLSANCCVA']})]
+AFTER  iam:ListAccessKeys: [('AKIARZPUZDIKLSANCCVA', 'Inactive')]
+    key flipped Active -> Inactive : True
+    [CONTAINED] notice published   : True
+
+==============================================================================
+C. D-04 SCOPING: key created on a DIFFERENT user -> alert only, responder NOT invoked
+==============================================================================
+
+--- D-04 CreateAccessKey on someone-else
+    dispatcher result : {'findings_count': 1, 'rule_ids': ['D-04']}   expected rule_ids=['D-04']   -> OK
+    SNS subject       : [CloudSentinel][HIGH] D-04: CreateAccessKey for IAM user someone-else.
+    | [CloudSentinel] HIGH — D-04 access_key_created
+    | 
+    | CreateAccessKey for IAM user someone-else.
+    | 
+    | Event:     CreateAccessKey
+    | Affected:  someone-else
+    | Time:      2026-12-05T10:00:00Z
+    | Region:    us-east-1
+    | Actor:     arn:aws:iam::111111111111:user/operator
+    | Source IP: 203.0.113.10
+    | Event ID:  evt-d04-other
+    someone-else key status after  : ['Active']   (expected ['Active'] - untouched)
+
+==============================================================================
+D. RESPONDER SAFETY GATE: payload naming a non-lab user is refused by the responder itself
+==============================================================================
+Refusing to act: target user 'someone-else' does not match the configured lab user 'cloudsentinel-lab-user'.
+    responder returned: {'action': 'refused', 'reason': "Refusing to act: target user 'someone-else' does not match the configured lab user 'cloudsentinel-lab-user'."}
+    someone-else key status after  : ['Active']   (expected ['Active'])
+
+==============================================================================
+E. RESPONDER IDEMPOTENCE: lab user has no Active key left -> noop
+==============================================================================
+    responder returned: {'action': 'noop', 'reason': 'no active keys found', 'user': 'cloudsentinel-lab-user'}
+
+==============================================================================
+SUMMARY
+==============================================================================
+scenario checks passed: 17/17
+exit=0

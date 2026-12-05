@@ -44,6 +44,16 @@ anything public. This generates a genuine, matching `PutBucketAcl` event
 without ever exposing real data. The throwaway bucket is deleted
 immediately after.
 
+## Overlap with D-02
+
+Every event name this rule matches is *also* in D-02's set (`rules/logging_tamper.py`), and D-02 does not
+check which bucket was touched. A `PutBucketAcl` / `PutBucketPolicy` / public-access-block change on **any**
+bucket therefore produces two alerts: this rule's HIGH finding and a CRITICAL D-02 "possible audit-logging
+tamper". That includes the throwaway bucket `scripts/simulate_events.sh d05` creates — expect both emails
+for `PutBucketAcl`, plus a third (D-02) when the script deletes that bucket, since `DeleteBucket` is in D-02's set.
+Confirmed with synthetic events in `evidence/test-output/local-simulation-*.txt`. See `SECURITY.md`'s Known
+limitations for the v2 idea (scope D-02's S3 events to the trail bucket).
+
 ## Known false positives
 
 `terraform apply` triggers this on first deploy while configuring the
